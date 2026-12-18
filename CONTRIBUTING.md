@@ -2,6 +2,10 @@
 
 Use Node 22 or newer. Run `npm test` and `npm start`. Make changes in a topic branch. Include a synthetic reproduction and name any unsupported inputs. Never attach a real incident dump.
 
+## Work on comparisons
+
+The event reader, reconciliation rules, approval audit and security snapshot review live in `site/core/`. The UI and CLI call the same functions. Keep input adapters separate from evidence decisions, include a negative test and check both clients. Use `python3 examples/orders/generate.py --check` to verify the example. If the fictional security snapshots change, run `node scripts/samples.mjs` to refresh the static demo. The browser policy blocks outgoing connections. Keep the optional log reader in `scripts/` outside the Pages deployment.
+
 ## Add a drill
 
 Copy a starter in `site/drills` into a new file named `50-your-slug.mjs` or higher. Start with a concise problem and a sequence of [seconds, service, level, message, trace]. End with an observed recovery. Choose a pause after the evidence but before the resolution. Write three plausible choices and explain what changes the decision.

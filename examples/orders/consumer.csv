@@ -1,0 +1,12 @@
+event_id,received_at,attempt_trace
+evt-100,2026-06-03T09:00:00.300Z,attempt-evt-100-1
+evt-102,2026-06-03T09:00:20.300Z,attempt-evt-102-1
+evt-102,2026-06-03T09:00:22.400Z,attempt-evt-102-2
+evt-103,2026-06-03T09:00:30.300Z,attempt-evt-103-1
+evt-103,2026-06-03T09:00:32.400Z,attempt-evt-103-2
+evt-104,2026-06-03T09:00:40.300Z,attempt-evt-104-1
+evt-105,2026-06-03T09:00:50.300Z,attempt-evt-105-1
+evt-106,2026-06-03T09:01:00.300Z,attempt-evt-106-1
+evt-107,2026-06-03T09:01:10.300Z,attempt-evt-107-1
+evt-108,2026-06-03T09:01:11.300Z,attempt-evt-108-1
+evt-109,2026-06-03T09:01:55.300Z,attempt-evt-109-1

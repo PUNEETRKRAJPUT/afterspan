@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Field guide · Afterspan</title>
+    <meta
+      name="description"
+      content="Prepare evidence, compare committed effects and audit the scope of your security reports with Afterspan."
+    />
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../app.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="../"><img width="32" height="32" src="../mark.svg" alt="" />Afterspan</a>
+        <nav>
+          <a href="../">Reconcile</a><a href="../security/">Security</a><a href="../lab.html">Replay lab</a
+          ><a aria-current="page" href="./">Docs</a>
+        </nav>
+        <a href="https://github.com/PUNEETRKRAJPUT/afterspan" class="github">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap guide">
+      <aside>
+        <h2>Field guide</h2>
+        <a href="#start">Start here</a><a href="#scope">Define the scope</a><a href="#data">Map the evidence</a
+        ><a href="#approval">AI approvals</a><a href="#security">Security coverage</a
+        ><a href="#logs">Bring your own keys</a><a href="#limits">Privacy and limits</a
+        ><a href="#research">Research</a>
+      </aside>
+      <article class="article">
+        <div class="kicker"><i></i> Afterspan / Field guide</div>
+        <h1 id="start">Follow the effect.</h1>
+        <p>
+          An order was accepted. The broker is healthy again. Did the warehouse create one receipt, two or none?
+          Compare a bounded set of observations in your browser or Node.js 22+. No signup or runtime packages.
+        </p>
+        <div class="links">
+          <a href="../">Order demo →</a><a href="../?demo=refunds">AI refunds →</a
+          ><a href="../security/">Security review →</a>
+        </div>
+        <h2>Reproduce an incident</h2>
+        <p>
+          In the demo, select the second event. Expand the sink evidence to see two distinct receipt IDs.
+          Compare that with <code>evt_71029</code>, which repeats a consumer observation without a second
+          receipt. Open Scope and set the sink to partial to see how that changes what a missing receipt tells
+          you.
+        </p>
+        <pre><code>git clone https://github.com/PUNEETRKRAJPUT/afterspan.git
+cd afterspan
+node cli.mjs reconcile --config examples/orders/manifest.json
+npm test
+npm start</code></pre>
+        <p>
+          The
+          <a href="https://github.com/PUNEETRKRAJPUT/afterspan/tree/main/examples/orders">SQLite walkthrough</a>
+          contains six checked-in exports. It demonstrates a committed order with a rolled-back outbox write. To
+          try the browser import, download the <a href="orders.json" download>order bundle</a>, open
+          <a href="../">Reconcile</a> and choose Import files.
+        </p>
+        <h2 id="scope">Define the scope</h2>
+        <p>
+          Use one tenant, environment, producer namespace, intended route and effect per run. One event ID means
+          one intended change. Split valid fan-out into separate comparisons. Carry the same ID from the
+          authoritative history to the effect ledger. Several events can update the same entity key.
+        </p>
+        <p>
+          Set the cutoff to the common observation boundary in UTC. The target is the allowed end-to-end delay
+          in milliseconds. Select stages in route order. Source and sink are required. Set unrelated stages to
+          Off path. A disconnected export cannot establish that an event was lost.
+        </p>
+        <dl>
+          <dt>Exhaustive</dt>
+          <dd>
+            All relevant event history for this stage through the cutoff is present. Verify retention,
+            pagination, sampling, watermarks, filters and time alignment first.
+          </dd>
+          <dt>Partial</dt>
+          <dd>
+            Absence is inconclusive. Use this for sampled traces, truncated searches, an expired change-stream
+            resume point or a cleaned outbox.
+          </dd>
+          <dt>Issues</dt>
+          <dd>
+            Observed contradictions, more than one effect, or a gap under the declared coverage. The first
+            overdue stage deserves investigation. A later delivery remains possible.
+          </dd>
+          <dt>Uncertain and pending</dt>
+          <dd>
+            Missing evidence or ambiguous ordering is uncertain. An unfinished path within its target can be
+            pending. A single event can have findings at several stages.
+          </dd>
+          <dt>Clear</dt>
+          <dd>
+            No check found a discrepancy in the supplied observations. A repeated log can still be listed. An
+            event missing from every export is invisible.
+          </dd>
+        </dl>
+        <h2 id="data">Map the evidence</h2>
+        <p>
+          Choose CSV with headers, JSON arrays, single JSON objects or newline-delimited JSON. Expand each
+          filename to assign a stage and map its fields. Use exact column names or dotted object paths. A dash
+          ignores an optional field. A single bundle can provide both rows and settings.
+        </p>
+        <pre><code>{
+  "options": {
+    "stages": ["source", "sink"],
+    "complete": ["source", "sink"],
+    "asOf": "2026-08-14T09:45:00Z",
+    "sloMs": 30000
+  },
+  "rows": [
+    {"eventId":"e1","stage":"source","time":"2026-08-14T09:42:00Z"},
+    {"eventId":"e1","stage":"sink","time":"2026-08-14T09:42:03Z","effectId":"r1"}
+  ]
+}</code></pre>
+        <dl>
+          <dt>stage · eventId · time</dt>
+          <dd>
+            Required. Stages are source, outbox, cdc, kafka, consumer and sink. Times are Unix milliseconds or
+            ISO with a timezone. Fractions beyond milliseconds are truncated. Use strings for all identifiers.
+          </dd>
+          <dt>key · version · digest</dt>
+          <dd>
+            Entity ID, nonnegative integer revision and a precomputed fingerprint of the same canonical business
+            fields everywhere. Omitted attributes cannot be checked. Keep sensitive payloads out of the
+            snapshot.
+          </dd>
+          <dt>effectId</dt>
+          <dd>
+            Assign only to a committed effect, such as a receipt in an append-only ledger. A trace, attempt, log
+            ID or broker acknowledgement cannot substitute for one.
+          </dd>
+          <dt>topic · partition · offset</dt>
+          <dd>
+            Include all three for broker position checks. Use a decimal string for offsets. The same position in
+            different topics or partitions can be legitimate.
+          </dd>
+          <dt>service · traceId</dt>
+          <dd>
+            Optional searchable context. An event can span multiple traces. The tool joins only by event ID.
+          </dd>
+        </dl>
+        <p>
+          Adapters recognize Kafka header pairs, nested Debezium after fields, MongoDB Extended JSON dates and
+          object IDs, Loki streams, CubeAPM rows, and OTLP JSON resource logs and spans with string or integer
+          attributes. For example, map <code>after.id</code> to eventId for a CDC record. OTLP records need a
+          business ID such as <code>event.id</code> and a stage such as <code>afterspan.stage</code>. Capture
+          time can differ from commit time. Inspect the source records.
+        </p>
+        <pre><code>node cli.mjs reconcile site/docs/orders.json --json
+node cli.mjs reconcile --config examples/orders/manifest.json --fail-on issue</code></pre>
+        <p>
+          Use a
+          <a href="https://github.com/PUNEETRKRAJPUT/afterspan/blob/main/examples/orders/manifest.json"
+            >manifest</a
+          >
+          to repeat mappings. By default the CLI prints a Markdown brief. With <code>--json</code>, add
+          <code>--include-ids</code> only for a private investigation. Invalid input returns 1. A tripped gate
+          returns 2. The issue gate checks errors. The uncertain gate also flags partial stages, pending results
+          and uncertainty.
+        </p>
+        <h2 id="approval">Audit AI actions</h2>
+        <p>
+          <a href="refunds.json" download>Download the approval sample</a> or
+          <a href="../?demo=refunds">inspect the changed refund target</a>. Use policy <code>approval</code> for
+          one approved request that should cause exactly one effect. Map the positive grant to source, each
+          actual invocation to consumer and committed receipts to sink. Exclude denied, revoked and unused
+          grants from the expected cohort. Review revocation separately.
+        </p>
+        <p>
+          Record <code>eventId</code>, <code>approvalId</code>, <code>actor</code> (executing identity),
+          <code>action</code>, <code>environment</code>, <code>key</code> (target), and
+          <code>digest</code> (canonical arguments) at all three steps. Add <code>expiresAt</code> on the grant
+          and <code>effectId</code> on the receipt. An invocation at expiry is outside the grant. A later ledger
+          commit alone does not prove late execution.
+        </p>
+        <p>
+          Use independent trusted records. The audit cannot authenticate them, detect forged logs or decide
+          intent. Enforce authorization, argument binding and idempotency in your application. Keep prompts, raw
+          arguments and credentials out of reports.
+        </p>
+        <h2 id="security">Review security coverage</h2>
+        <p>
+          Declare each expected scope, layer and asset before importing findings. In
+          <a href="../security/">Security</a>, import a
+          <a href="../security/sample.json" download>current snapshot</a> and optionally a
+          <a href="../security/baseline.json" download>baseline</a>. Six of the nine example assets have fresh
+          complete evidence. A report with zero open findings and a missing report are different outcomes.
+        </p>
+        <pre><code>node cli.mjs security site/security/sample.json \
+  --baseline site/security/baseline.json --strict</code></pre>
+        <p>
+          Supports Dependabot alerts, AWS Security Hub findings, SARIF 2.1.0 and normalized JSON from other
+          tools. Use <code>data</code> to embed a provider export or a relative <code>path</code> in CLI
+          manifests. The numerator counts fresh, complete asset positions. The denominator is the declared
+          inventory. Compare only equivalent filters, scans and permissions. Closed can include a suppression.
+          <a href="https://github.com/PUNEETRKRAJPUT/afterspan/blob/main/docs/posture.md"
+            >Read the coverage rules and CLI gates ↗</a
+          >
+        </p>
+        <h2 id="logs">Bring your own keys</h2>
+        <p>
+          The optional CLI can read a bounded time range from Grafana Loki, CubeAPM or Datadog. Use an approved
+          read-only identity and an explicit endpoint. The
+          <a href="https://github.com/PUNEETRKRAJPUT/afterspan/blob/main/docs/pull.md">connection guide</a>
+          covers credentials, provider limits and examples. Narrow the export before processing it. Treat search
+          results as partial evidence. Keys stay outside the browser.
+        </p>
+        <h2 id="limits">Privacy and limits</h2>
+        <p>
+          The browser reads files in memory. Static assets load from the host. Use
+          <code>npm start</code> locally for sensitive work. Keep exports outside the checkout. The default
+          reports omit original event IDs, raw records and credentials. Review counts, aliases and case
+          combinations before sharing.
+        </p>
+        <p>
+          Event comparisons accept up to 16 files, 8 MiB total and 25,000 observations. Security snapshots allow
+          8 MiB each and up to 25,000 expected assets and findings each. The app cannot replay events, change
+          provider state or certify security. For log-only investigations and on-call exercises, try the
+          <a href="../lab.html#guide">replay lab</a>.
+        </p>
+        <h2 id="research">Research and evaluation</h2>
+        <p>
+          Read the technical and market comparisons for
+          <a href="https://github.com/PUNEETRKRAJPUT/afterspan/blob/main/docs/research.md"
+            >event reconciliation</a
+          >
+          and
+          <a href="https://github.com/PUNEETRKRAJPUT/afterspan/blob/main/docs/security-research.md"
+            >security review</a
+          >. Both include proposed field tests. The examples are synthetic.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>

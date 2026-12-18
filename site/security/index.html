@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Security coverage · Afterspan</title>
+    <meta
+      name="description"
+      content="Trace missed orders, duplicate writes and AI agent actions across local exports. Review security findings. Open source and read-only."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../app.css" />
+    <script type="module" src="security.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="../"><img width="32" height="32" src="../mark.svg" alt="" />Afterspan</a>
+        <nav>
+          <a href="../">Reconcile</a><a aria-current="page" href="./">Security</a
+          ><a href="../lab.html">Replay lab</a><a href="../docs/">Docs</a>
+        </nav>
+        <a href="https://github.com/PUNEETRKRAJPUT/afterspan" class="github">GitHub ↗</a>
+        <button id="import" class="primary"><span data-icon="upload"></span> Import files</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="headline">
+        <div>
+          <div class="kicker"><i></i> Security review</div>
+          <h1>Report coverage <span id="mode" class="chip">Demo</span></h1>
+          <p>Match existing security reports to the assets you expected them to cover.</p>
+        </div>
+        <button id="export"><span data-icon="download"></span> Export counts</button>
+      </div>
+      <section class="map security" aria-label="Coverage by scope">
+        <div class="score">
+          <div>
+            <b id="percent"></b>
+            <h2 id="covered"></h2>
+            <p id="age"></p>
+          </div>
+          <div id="layers"></div>
+        </div>
+        <div class="totals" id="totals"></div>
+      </section>
+      <p id="note">
+        Coverage measures fresh, complete reports. It says nothing about breach probability. Counts include
+        reports with limited coverage.
+      </p>
+      <div class="work">
+        <section class="panel list" aria-label="Asset inventory">
+          <div class="tools">
+            <h2 id="inventory">Inventory</h2>
+            <label class="search"
+              ><span data-icon="search"></span
+              ><input
+                id="search"
+                type="search"
+                placeholder="Filter assets or scopes…"
+                aria-label="Filter assets"
+            /></label>
+          </div>
+          <div class="matrix tablehead">
+            <span>Asset and scope</span><span>Coverage</span><span>Open</span><span>Δ</span>
+          </div>
+          <div id="assets"></div>
+          <div id="pager"></div>
+        </section>
+        <section class="panel inspector" id="inspector" tabindex="-1" aria-label="Reported findings"></section>
+      </div>
+      <p id="delta"></p>
+      <footer>
+        <span><span data-icon="lock"></span> Existing reports only. No network scans or uploads.</span
+        ><a href="../docs/#security">Import guide ↗</a><a href="sample.json" download>Example snapshot ↓</a
+        ><a href="baseline.json" download>Baseline ↓</a>
+      </footer>
+    </main>
+    <dialog id="editor" aria-labelledby="secTitle">
+      <div class="dialoghead">
+        <h2 id="secTitle">Review local reports</h2>
+        <button data-close aria-label="Close">×</button>
+      </div>
+      <p>
+        Use an inventory snapshot with embedded Dependabot, AWS Security Hub, SARIF or normalized findings. The
+        <a href="../docs/#security">guide</a> describes the schema.
+        <a href="sample.json" download>Get the sample ↓</a>
+      </p>
+      <label>Current snapshot (JSON)<input type="file" id="current" /></label>
+      <label>Earlier snapshot for comparison (optional)<input type="file" id="prior" /></label>
+      <p>
+        8 MiB per file. Use aliases for assets and teams. Never paste secrets. Reports and IDs stay in memory.
+      </p>
+      <div id="error" role="alert"></div>
+      <div class="actions">
+        <button data-close>Cancel</button><button class="primary" id="analyze">Review</button>
+      </div>
+    </dialog>
+  </body>
+</html>

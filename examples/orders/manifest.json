@@ -1,0 +1,38 @@
+{
+  "asOf": "2026-06-03T09:02:00.000Z",
+  "sloMs": 30000,
+  "stages": ["source", "outbox", "cdc", "kafka", "consumer", "sink"],
+  "complete": ["source", "outbox", "kafka", "consumer", "sink"],
+  "files": [
+    {
+      "path": "source.csv",
+      "stage": "source",
+      "fields": { "eventId": "change_id", "time": "created_at", "key": "order_no", "version": "revision", "digest": "state_hash" }
+    },
+    {
+      "path": "outbox.csv",
+      "stage": "outbox",
+      "fields": { "eventId": "message_id", "time": "recorded_at" }
+    },
+    {
+      "path": "capture.jsonl",
+      "stage": "cdc",
+      "fields": { "eventId": "payload.after.id", "time": "observed_at", "key": "payload.after.order", "version": "payload.after.revision", "digest": "payload.after.state_hash" }
+    },
+    {
+      "path": "broker.jsonl",
+      "stage": "kafka",
+      "fields": { "eventId": "payload.id", "time": "appended_at", "key": "key", "version": "payload.revision", "digest": "payload.state_hash", "topic": "topic", "partition": "partition", "offset": "offset" }
+    },
+    {
+      "path": "consumer.csv",
+      "stage": "consumer",
+      "fields": { "eventId": "event_id", "time": "received_at", "traceId": "attempt_trace" }
+    },
+    {
+      "path": "projection.csv",
+      "stage": "sink",
+      "fields": { "eventId": "event_id", "time": "committed_at", "key": "order_no", "version": "revision", "digest": "state_hash", "effectId": "receipt" }
+    }
+  ]
+}

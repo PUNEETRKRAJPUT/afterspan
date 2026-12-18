@@ -7,172 +7,168 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Afterspan · Incident replay studio</title>
+    <title>Afterspan · Event reconciliation</title>
     <meta
       name="description"
-      content="Replay an outage, choose what to check and inspect your own JSON logs and OpenTelemetry traces locally. A free open-source incident lab by Puneet Kumar."
+      content="Trace missed orders, duplicate writes and AI agent actions across local exports. Review security findings. Open source and read-only."
     />
     <link rel="canonical" href="https://puneetrkrajput.github.io/afterspan/" />
-    <meta property="og:title" content="Afterspan · Incident replay studio" />
-    <meta property="og:description" content="Practice an on-call decision and inspect local logs and traces in your browser." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://puneetrkrajput.github.io/afterspan/" />
-    <meta property="og:image" content="https://puneetrkrajput.github.io/afterspan/preview.png" />
+    <meta property="og:title" content="Afterspan · Event reconciliation" />
+    <meta
+      property="og:description"
+      content="Follow a committed change through the outbox, Kafka and the warehouse. Check agent approvals against real effects."
+    />
+    <meta property="og:image" content="https://puneetrkrajput.github.io/afterspan/workbench.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="style.css" />
-    <script type="module" src="studio.mjs"></script>
+    <link rel="stylesheet" href="app.css" />
+    <script type="module" src="app.mjs"></script>
   </head>
   <body>
     <header>
-      <div class="wrap">
-        <a class="brand" href="./"><img width="35" height="35" src="mark.svg" alt="" />Afterspan</a>
+      <div class="wrap bar">
+        <a class="brand" href="./"><img width="32" height="32" src="mark.svg" alt="" />Afterspan</a>
         <nav>
-          <a href="#guide">Guide</a
-          ><a class="git" href="https://github.com/PUNEETRKRAJPUT/afterspan">GitHub ↗</a
-          ><button data-import>Import logs ↑</button>
+          <a aria-current="page" href="./">Reconcile</a><a href="security/">Security</a
+          ><a href="lab.html">Replay lab</a><a href="docs/">Docs</a>
         </nav>
+        <a href="https://github.com/PUNEETRKRAJPUT/afterspan" class="github"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+        <button id="import" class="primary"><span data-icon="upload"></span> Import files</button>
       </div>
     </header>
     <main class="wrap">
-      <section class="intro">
+      <noscript>Enable JavaScript for local analysis, or use the <a href="docs/">Node CLI</a>.</noscript>
+      <div class="headline">
         <div>
-          <div class="eyebrow"><i></i> Incident replay studio</div>
-          <h1>Replay the outage.<br /><em>Find the signal.</em></h1>
-          <p>
-            Practice an on-call decision or bring your own logs. Follow a request across services and see
-            what failed, one event at a time.
-          </p>
-          <div class="buttons">
-            <a class="btn primary" href="#studio">Try a drill ↓</a
-            ><button data-import>Open local files</button>
-          </div>
+          <div class="kicker"><i></i> Event reconciliation</div>
+          <h1>
+            <button type="button" id="dataset" aria-haspopup="dialog">
+              <span id="title">Order pipeline</span> <span data-icon="down"></span></button
+            ><span class="chip" id="mode">Demo</span>
+          </h1>
+          <p id="explain">Check which orders went missing, arrived late or took effect twice.</p>
         </div>
-        <figure aria-hidden="true">
-          <canvas id="wave" width="1120" height="720"></canvas>
-          <figcaption><span>+00s</span><span>REQUEST LATENCY</span><span>+39s</span></figcaption>
-        </figure>
-      </section>
-      <noscript>Enable JavaScript to run the studio or use the Node CLI linked in the guide.</noscript>
-      <section id="studio" aria-label="Replay studio">
-        <div class="bar">
-          <div>
-            <div class="eyebrow" id="topic"></div>
-            <h2 id="title"></h2>
-          </div>
-          <button id="drills">All drills ↓</button>
+        <div class="actions">
+          <button id="switch">AI refunds ↗</button
+          ><button id="settings"><span data-icon="settings"></span> Scope</button
+          ><button id="export"><span data-icon="download"></span> Export</button>
         </div>
-        <p id="summary"></p>
-        <div class="box">
-          <div class="scrub">
-            <button id="play">▶ Play</button
-            ><input type="range" min="1" value="1" id="seek" aria-label="Replay event" /><output
-              id="position"
-              for="seek"
-            ></output>
-          </div>
-          <div class="panes">
-            <div class="feed">
-              <div class="filters">
-                <input
-                  id="filter"
-                  aria-label="Filter events"
-                  type="search"
-                  placeholder="Filter events…"
-                /><select id="service" aria-label="Filter by service"></select
-                ><button id="reset" hidden>Clear</button>
-              </div>
-              <div id="events" tabindex="0" role="region" aria-label="Events in chronological order"></div>
-              <div class="paging">
-                <button id="prev" hidden>Earlier</button><span id="count"></span
-                ><button id="next" hidden>Later</button>
-              </div>
-            </div>
-            <aside id="decision" aria-live="polite"></aside>
-          </div>
-          <div class="bottom"><span id="status"></span><button id="export">Save brief ↓</button></div>
-        </div>
-      </section>
-      <section id="guide">
-        <div class="eyebrow">Field guide</div>
-        <h2>From a trace to a timeline</h2>
-        <details open>
-          <summary>How do I play a drill?</summary>
-          <p>
-            Start with the events leading up to the decision. Select a trace ID to follow just that request.
-            Pick a response to reveal the explanation, then play the recovery. Each drill includes a
-            detector that also checks your own files. All scenarios are fictional.
-          </p>
-        </details>
-        <details>
-          <summary>Which files can I use?</summary>
-          <p>
-            Drop one or more files, up to 8 MiB and 10,000 events combined. Use a JSON array, one object per
-            line (JSONL), or OTLP JSON with resourceSpans or resourceLogs and string log bodies. Include
-            time (Unix seconds, milliseconds or ISO with timezone) and message. Service, level, trace and
-            durationMs are optional. Mark a deployment with level “deploy” to compare error share.
-          </p>
-          <pre>
-{"time":"2026-01-01T14:32:12Z","service":"api","level":"warn","message":"Retry attempt 2","trace":"q14"}</pre>
-          <p>
-            <a href="checkout.jsonl" download>Download a sample log ↓</a> ·
-            <a href="https://github.com/PUNEETRKRAJPUT/afterspan#input-contract">Input contract ↗</a>
-          </p>
-        </details>
-        <details>
-          <summary>What stays private?</summary>
-          <p>
-            The studio reads the selected files in memory. It never uploads them or saves your replay. Local
-            messages and trace IDs appear on screen. Save brief includes the entire loaded dataset as a
-            relative timeline with service and trace aliases, timing, severity and suggested checks.
-            Original names, messages and IDs are omitted. Timing and patterns can still identify an
-            incident. Review before sharing.
-          </p>
-        </details>
-        <details>
-          <summary>Can I work offline?</summary>
-          <p>
-            Clone the repository with Git and use Node 22 or later. No package installation is required. Run
-            the first three commands for a local report. Run the last one to open the studio at
-            127.0.0.1:4178.
-          </p>
-          <pre>
-git clone https://github.com/PUNEETRKRAJPUT/afterspan.git
-cd afterspan
-node cli.mjs site/checkout.jsonl
-npm start</pre>
-        </details>
-      </section>
-    </main>
-    <footer class="wrap">
-      <a href="https://puneetrkrajput.github.io/">← Puneet Kumar</a
-      ><a href="https://github.com/PUNEETRKRAJPUT/afterspan">Source on GitHub ↗</a>
-    </footer>
-    <dialog id="picker">
-      <div class="bar">
-        <h2>Incident drills</h2>
-        <button data-close>Close</button>
       </div>
-      <input
-        type="search"
-        id="lookup"
-        placeholder="Search by keyword or topic"
-        aria-label="Search drills"
-      />
-      <div id="choices"></div>
+      <section aria-label="Pipeline" class="map">
+        <div class="maphead">
+          <strong id="scope"></strong><span class="cutoff" id="cutoff"></span
+          ><button id="motion" aria-label="Pause flow animation"><span data-icon="pause"></span></button>
+        </div>
+        <div class="plot" id="plot"></div>
+        <div class="totals" id="totals" aria-label="Filter by status"></div>
+      </section>
+      <div class="work">
+        <section class="panel list" aria-label="Events">
+          <div class="tools">
+            <h2 id="count" aria-live="polite">Events</h2>
+            <label class="search"
+              ><span data-icon="search"></span
+              ><input
+                id="search"
+                aria-label="Search all observations"
+                placeholder="Search ID, trace, key…"
+                type="search"
+                maxlength="256"
+            /></label>
+          </div>
+          <div id="filters"></div>
+          <div class="tablehead">
+            <span>Event ID</span><span>Finding</span><span id="measure">Time to sink</span>
+          </div>
+          <div id="events"></div>
+          <div id="pager"></div>
+        </section>
+        <section class="panel inspector" id="inspector" aria-label="Event details" tabindex="-1"></section>
+      </div>
+      <footer>
+        <span><span data-icon="lock"></span> Files stay in this tab. No uploads.</span
+        ><a href="docs/#limits">Limits and assumptions ↗</a
+        ><a href="https://puneetrkrajput.github.io/">By Puneet Kumar ↗</a>
+      </footer>
+    </main>
+    <dialog id="picker" aria-labelledby="picktitle">
+      <div class="dialoghead">
+        <h2 id="picktitle">Choose an investigation</h2>
+        <button data-close aria-label="Close">×</button>
+      </div>
+      <button class="choice" data-demo="orders">
+        <span data-icon="layers"></span
+        ><span>Order pipeline<small>Follow 256 events from the order store to the warehouse.</small></span>
+      </button>
+      <button class="choice" data-demo="refunds">
+        <span data-icon="shield"></span
+        ><span
+          >AI refund approvals<small
+            >Compare 48 approvals and requests with tool calls and ledger entries.</small
+          ></span
+        >
+      </button>
+      <a class="choice" href="security/"
+        ><span data-icon="lock"></span
+        ><span>Security coverage<small>Review exported alerts and gaps across your inventory.</small></span></a
+      >
+      <p>Both event demos use fictional data. Loading a demo replaces this tab’s snapshot.</p>
     </dialog>
-    <dialog id="upload">
-      <div class="bar">
-        <h2>Open local files</h2>
-        <button data-close>Close</button>
+    <dialog id="editor" aria-labelledby="editorTitle">
+      <div class="dialoghead">
+        <h2 id="editorTitle">Import evidence</h2>
+        <button data-close aria-label="Close">×</button>
+      </div>
+      <div id="upload">
+        <label for="files" id="drop"
+          ><span data-icon="upload"></span> Drop files or choose exports
+          <small>CSV, JSON, JSONL or one snapshot bundle · 8 MiB total</small
+          ><input id="files" type="file" multiple
+        /></label>
+        <div id="sources"></div>
+        <p>
+          <a href="docs/" target="_blank" rel="noopener">Field guide ↗</a> ·
+          <a href="docs/orders.json" download>Sample bundle ↓</a> ·
+          <a href="docs/refunds.json" download>AI sample ↓</a>
+        </p>
+      </div>
+      <label
+        >Investigation<select id="policy">
+          <option value="delivery">Event delivery</option>
+          <option value="approval">AI approval audit</option>
+        </select></label
+      >
+      <div class="pair">
+        <label>Cutoff (UTC)<input type="datetime-local" step=".001" id="asof" /></label
+        ><label>Target (ms)<input type="number" id="slo" min="0" step="1" required /></label>
+      </div>
+      <h3>Path and coverage</h3>
+      <p>
+        Include only stages on this route. Mark a stage exhaustive only if its full history for these IDs is
+        available through the cutoff. Keep sampled logs partial.
+      </p>
+      <div id="stages"></div>
+      <div id="error" role="alert"></div>
+      <div class="actions">
+        <button data-close>Cancel</button><button id="analyze" class="primary">Reconcile</button>
+      </div>
+    </dialog>
+    <dialog id="reports" aria-labelledby="reportTitle">
+      <div class="dialoghead">
+        <h2 id="reportTitle">Export investigation</h2>
+        <button data-close aria-label="Close">×</button>
       </div>
       <p>
-        Choose JSON, JSONL or OTLP JSON. This will replace the current replay. Raw messages stay in this tab
-        and appear on screen.
+        Reports include every finding, regardless of filters. Default exports replace IDs with case numbers and
+        omit original values. Review before sharing.
       </p>
-      <label id="drop">Drop files here or browse<input type="file" id="files" multiple /></label>
-      <p>8 MiB total · 10,000 events · <a href="checkout.jsonl" download>Sample log ↓</a></p>
-      <p id="warning" role="alert"></p>
+      <button class="choice" id="md"><span data-icon="download"></span> Markdown brief</button>
+      <button class="choice" id="json"><span data-icon="download"></span> JSON report</button>
+      <label class="agree"
+        ><input type="checkbox" id="include" /> Include private event IDs and cutoff in JSON</label
+      >
     </dialog>
   </body>
 </html>
