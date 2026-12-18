@@ -6,6 +6,8 @@ A pricing release goes live. Sixteen seconds later the checkout service is retur
 
 Each drill pairs fictional events with a JavaScript detector. Open local logs in the same studio to run those detectors on a real timeline. Follow a trace, compare error share before and after a deployment and export a Markdown brief. A detector points to evidence and suggests a check. It cannot establish cause.
 
+[![Checkout drill paused at a database pressure decision](examples/replay.png)](https://puneetrkrajput.github.io/afterspan/?drill=cold-start#studio)
+
 ## Run locally
 
 Use Node.js 22 or later. The browser app and CLI have no runtime packages, accounts or API keys.
