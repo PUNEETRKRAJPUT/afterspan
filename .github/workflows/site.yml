@@ -1,0 +1,82 @@
+name: Test and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # 09:47 and 17:47 India time. The second run also repairs a missed deploy.
+    - cron: '17 4,12 19-31 12 *'
+    - cron: '17 4,12 * 1,2 *'
+
+permissions:
+  contents: read
+concurrency:
+  group: afterspan-${{ github.event.pull_request.number || 'production' }}
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node scripts/index.mjs && git diff --exit-code && npm test
+  build:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'PUNEETRKRAJPUT/afterspan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.queue.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Stage at most one verified drill per UTC day
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        id: queue
+        run: node scripts/advance.mjs
+      - name: Run all detector, import and privacy checks
+        run: |
+          node scripts/index.mjs
+          npm test
+      - name: Release prepared code on behalf of the maintainer
+        if: steps.queue.outputs.changed == 'yes'
+        env:
+          FILE: ${{ steps.queue.outputs.file }}
+          DRILL: ${{ steps.queue.outputs.name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$FILE" site/drills.mjs released.json
+          git commit --author="Puneet Kumar <128739405+PUNEETRKRAJPUT@users.noreply.github.com>" -m "Release drill and detector for ${DRILL%.mjs}" -m "Scheduled publication from the prepared drill-queue branch. Tested and committed by GitHub Actions."
+          git push origin HEAD:main
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name != 'schedule' || steps.queue.outputs.publish == 'yes'
+        with:
+          path: site
+  deploy:
+    needs: build
+    if: github.event_name != 'schedule' || needs.build.outputs.publish == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the tested tree
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment

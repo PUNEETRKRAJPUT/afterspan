@@ -1,0 +1,187 @@
+{
+  "source": "538670bf4ce58b48b6db5039dd4cf4f432f0bbd4",
+  "start": "2026-12-19",
+  "end": "2027-02-28",
+  "items": [
+    {
+      "name": "01-swapped-seats.mjs",
+      "sha256": "93198f896ef088f181a1e47d58c1e540d786bdc02579ef90e8090f5af652e568"
+    },
+    {
+      "name": "02-last-workers.mjs",
+      "sha256": "9cb20b18bb6583ea648bf12404f94f73c69062c271538b3444db78623693a026"
+    },
+    {
+      "name": "03-last-ticket.mjs",
+      "sha256": "6d51aff352c80d3678cd6dff8409694bc2a289b7cef53d16d71455b4dec1cd27"
+    },
+    {
+      "name": "04-shrinking-volume.mjs",
+      "sha256": "d22640b0fc5fe9f4288834242e334c15e0237d6406fe319425bd2843fef80515"
+    },
+    {
+      "name": "05-frozen-menu.mjs",
+      "sha256": "386335a285a92b1628bf9732f62074cc457ee31b9ef7f2a3bda6bc57751d20fc"
+    },
+    {
+      "name": "06-paired-coupons.mjs",
+      "sha256": "51336d6a49763a46c69f4c0dc9c603afe61dce3334d2bafb7e9fbf1b1d7b5261"
+    },
+    {
+      "name": "07-missing-drafts.mjs",
+      "sha256": "d651d7f4fdb95ac887e1431c85d9f2c9a02b1befaf501abe25d3db8b1f50bdf9"
+    },
+    {
+      "name": "08-stuck-score.mjs",
+      "sha256": "f54aa2e602a11bd4c91433dbe4ebcb324cbfcea3c65073012d92b4bc9483502d"
+    },
+    {
+      "name": "09-vanishing-sizes.mjs",
+      "sha256": "2ffef440b60135a699846b96ef19bba9f6a4d89807cffcade4354e3eeba70019"
+    },
+    {
+      "name": "10-missing-parcel.mjs",
+      "sha256": "16fd838a9aa6b0d6535d134c7ad95527d33cf4d05ae94700d0ce3d0b4c0d7e6c"
+    },
+    {
+      "name": "11-looping-captions.mjs",
+      "sha256": "3196067c0eb7ed605b69827ac768f59f6edc474e9481b58a23eeda158b27dd8a"
+    },
+    {
+      "name": "12-double-points.mjs",
+      "sha256": "ec293abe6a621e6ac7c8a3bdf3af2d312620cbe245efe00de333d10622020d0b"
+    },
+    {
+      "name": "13-locked-inbox.mjs",
+      "sha256": "34b80bf57580d89b05fd14820be45032920fd74bfdd88edbdca9b60d8a9843a4"
+    },
+    {
+      "name": "14-overlapping-exports.mjs",
+      "sha256": "bd7850b02d67904216692b21a4aafc82d1b7dbc67d018367ba7f0a3b64584eb8"
+    },
+    {
+      "name": "15-silent-warehouse.mjs",
+      "sha256": "7a5f24d0c84ef2d2f6b48527aa6f7b55bbf90145a97e31a28a5a5120ecea016c"
+    },
+    {
+      "name": "16-after-the-move.mjs",
+      "sha256": "752d6b88b76be6ed399a7f6a782852d0fb31eedc0f010726699fe448b3808d34"
+    },
+    {
+      "name": "17-new-front-door.mjs",
+      "sha256": "a37a7d470f41752acd2821c7f93872eeff642573b48ef0940629388c9db38cc5"
+    },
+    {
+      "name": "18-one-late-kiosk.mjs",
+      "sha256": "e989cee548a1129f2efc4f45eda123acd238986a5798321f9614ec64abfc6997"
+    },
+    {
+      "name": "19-short-lived-links.mjs",
+      "sha256": "353ab08d6722904becd44a0c451a69cdb32bdd9ec617e414f964972bd41599ea"
+    },
+    {
+      "name": "20-silent-charts.mjs",
+      "sha256": "e779fdf734a8f767707773e64762f3ed261ceda1d3e311bdfd79e74c9118783c"
+    },
+    {
+      "name": "21-cut-short.mjs",
+      "sha256": "bc7281d626218bf8df37d24c1ff4f3c3a56a4095163fcbc6533057cb5022d6b3"
+    },
+    {
+      "name": "22-only-on-green.mjs",
+      "sha256": "eaf3c344306bc37cffa5578b5ce0ece8a35ac92fd30ce0520a1e1a6db61a6769"
+    },
+    {
+      "name": "23-last-song.mjs",
+      "sha256": "c20b0075631394b75f9b6af733f317f7dc3f8e8370ad7e752c219ff3581a0387"
+    },
+    {
+      "name": "24-running-but-empty.mjs",
+      "sha256": "728ebe53062bf0e7907f1c6a60522aa934271c7713e4ea82d12fdef44062c988"
+    },
+    {
+      "name": "25-long-pause.mjs",
+      "sha256": "b04982fbe8d61a630ab214593d684b0d14d3ae3121d267670f2ef23bdea4dcdc"
+    },
+    {
+      "name": "26-sixteenth-call.mjs",
+      "sha256": "5b9851cc14b8124541768f44652f10dcb34eac4751949a4d2d8e4a95959ad521"
+    },
+    {
+      "name": "27-drain-on-hold.mjs",
+      "sha256": "128c257acad67da846515cb11554d2b6c98932e77379ee2557dca9bec0d8f765"
+    },
+    {
+      "name": "28-no-room-east.mjs",
+      "sha256": "d121fc3a73e9648323b7d5239981b3bda4814ee24ad1efc3b69528f1b958221d"
+    },
+    {
+      "name": "29-clean-machine.mjs",
+      "sha256": "bee2a6ac7d4b6ff8e3cbdad7fa9f3750226bae2e421eacc2c653b35cad6bd06c"
+    },
+    {
+      "name": "30-one-missing-build.mjs",
+      "sha256": "f564f79bed0dd2a75a40af61a346a75289aebaf5c02c2eca0e9a7d6b8b612701"
+    },
+    {
+      "name": "31-feed-format.mjs",
+      "sha256": "f25f7d66127c7e509145fbbf36340a30e9d38f1ae86d07143f2a3cd93141ff69"
+    },
+    {
+      "name": "32-contract-bundle.mjs",
+      "sha256": "2961e1ab96b1e3c84ba7e9090103c66077dc9c2f20d0417ac83c4e05ddd486c8"
+    },
+    {
+      "name": "33-pickup-window.mjs",
+      "sha256": "24241d10498596efb514e8af323f250215f8ae5ac7489c232e5e4b726c69b4ba"
+    },
+    {
+      "name": "34-endless-export.mjs",
+      "sha256": "034c39e8f7a47dc07240a3f55d96a3e9cd1cf2a72a090a6ee890660bf37f5bb5"
+    },
+    {
+      "name": "35-blank-balance.mjs",
+      "sha256": "fd24c4b864d2b0f78a670585afa94b8da3c7ffffc975e30d5454dbf3f9c25e17"
+    },
+    {
+      "name": "36-odd-penny.mjs",
+      "sha256": "635a66ac43244a33641f8a42d122a3cdf4cb5a59110e9fc9cfa230cdbcc6d19b"
+    },
+    {
+      "name": "37-morning-ledger.mjs",
+      "sha256": "ec253f2f2655ee43246e9065df0e33bff1780e2cecbbc6a63be65d1bc0560516"
+    },
+    {
+      "name": "38-parcel-detour.mjs",
+      "sha256": "ef477023b3f8693a8518ef92987c8a16455a969c6269e66003a5a9c7108b9385"
+    },
+    {
+      "name": "39-broken-directory.mjs",
+      "sha256": "2a352a19dac1796ac3abb75601434ab283ce8e619e57b480c1a8bf9c3ac6de16"
+    },
+    {
+      "name": "40-empty-neighbors.mjs",
+      "sha256": "1e183847ad2e89ad1868d1765749806064b158969e873a99b77e13907a8d98b2"
+    },
+    {
+      "name": "41-long-brief.mjs",
+      "sha256": "bc34f8d3a373017c24d55353764998f42c15c86a22023fc8a21403f0a0f1f551"
+    },
+    {
+      "name": "42-last-bracket.mjs",
+      "sha256": "aa606db07115e5687d386903d786014c2951638f07dceea9a916aa08a389822b"
+    },
+    {
+      "name": "43-portrait-reel.mjs",
+      "sha256": "598eb3c2c8ac57e01c497378da75a0cfdab6a5173b538d7d1d1b53d185d56081"
+    },
+    {
+      "name": "44-racing-narrator.mjs",
+      "sha256": "0e3456f208dbb48baa834dc65b578ad3bb63454c27b02ef18408ff15ff30c1dd"
+    },
+    {
+      "name": "45-halftime-cut.mjs",
+      "sha256": "3ae0ac8791d38ed717a8a8805f957e86414e6d09ceaa07d8be6008ac89241266"
+    }
+  ]
+}

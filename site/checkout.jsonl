@@ -1,0 +1,10 @@
+{"time":1767277920000,"service":"checkout","level":"info","message":"POST /quote 200 · 42 ms","trace":"q01","duration":null}
+{"time":1767277923000,"service":"pricing","level":"deploy","message":"Release v2.14 · key prefix moved to prices:v2","trace":"rel","duration":null}
+{"time":1767277925000,"service":"redis","level":"warn","message":"Cache miss rate 98% · prices:v2","trace":"q02","duration":null}
+{"time":1767277928000,"service":"pricing","level":"warn","message":"184 concurrent fills for key sku-421","trace":"q02","duration":null}
+{"time":1767277931000,"service":"postgres","level":"error","message":"Connection pool wait exceeded 900 ms","trace":"q02","duration":null}
+{"time":1767277934000,"service":"checkout","level":"error","message":"POST /quote 504 · upstream deadline","trace":"q02","duration":null}
+{"time":1767277936000,"service":"checkout","level":"error","message":"POST /quote 504 · upstream deadline","trace":"q03","duration":null}
+{"time":1767277945000,"service":"pricing","level":"info","message":"Coalescing reads per key · warmup capped at 8","trace":"rel","duration":null}
+{"time":1767277952000,"service":"postgres","level":"recovery","message":"Pool wait p95 back to 12 ms","trace":"q04","duration":null}
+{"time":1767277959000,"service":"checkout","level":"recovery","message":"POST /quote 200 · 55 ms","trace":"q04","duration":null}

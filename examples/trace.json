@@ -1,0 +1,11 @@
+{
+  "resourceSpans": [{
+    "resource": {"attributes": [{"key":"service.name","value":{"stringValue":"cart"}}]},
+    "scopeSpans": [{"spans":[{
+      "name":"POST /checkout","traceId":"fa33bbcc00112233fa33bbcc00112233",
+      "spanId":"d00d000011110000",
+      "startTimeUnixNano":"1767277925000000000","endTimeUnixNano":"1767277925546000000",
+      "status":{"code":2,"message":"upstream deadline"}
+    }]}]
+  }]
+}
