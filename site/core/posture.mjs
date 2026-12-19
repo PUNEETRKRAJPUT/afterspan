@@ -4,7 +4,6 @@ import { timeMs } from './evidence.mjs'
 
 const severities = ['critical', 'high', 'medium', 'low', 'info', 'unrated']
 const statuses = ['open', 'closed', 'unknown']
-const formats = ['dependabot', 'securityhub', 'sarif', 'normalized']
 const maxRecords = 25000
 const object = (x) => x !== null && typeof x === 'object' && !Array.isArray(x)
 const string = (x) => typeof x === 'string' && x.length > 0 && x.length <= 512 && x.trim().length > 0
@@ -41,8 +40,11 @@ function severity(value) {
 // survive. Free-form rule names receive report-local aliases, even in SARIF.
 function ruleLabel(format, raw, aliases) {
   requireValid(string(raw), 'Each finding needs a rule identifier.')
-  if (/^(?:GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|CVE-\d{4}-\d{4,12}|CWE-\d{1,6})$/i.test(raw)) return raw
-  if (/^[A-Z][A-Za-z0-9]{0,10}[.-]\d{1,8}$/.test(raw)) return raw
+  // Custom rule IDs and cloud categories can resemble public control codes.
+  if (format !== 'codescanning' && format !== 'scc') {
+    if (/^(?:GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|CVE-\d{4}-\d{4,12}|CWE-\d{1,6})$/i.test(raw)) return raw
+    if (/^[A-Z][A-Za-z0-9]{0,10}[.-]\d{1,8}$/.test(raw)) return raw
+  }
   const key = JSON.stringify([format, raw])
   if (!aliases.has(key)) aliases.set(key, format + '-rule-' + (aliases.size + 1))
   return aliases.get(key)
@@ -74,6 +76,59 @@ function dependabot(data, emit) {
     )
   }
   return true
+}
+
+// GitHub paginates in HTTP Link headers. The exported JSON body alone
+// cannot establish that all pages were collected. Require the caller's
+// complete flag, as for Dependabot.
+function codeScanning(data, emit) {
+  requireValid(Array.isArray(data), 'Expected a repository code scanning alerts array.')
+  const seen = new Set()
+  for (const alert of data) {
+    requireValid(object(alert) && object(alert.rule), 'Invalid code scanning alert.')
+    const { number, state, rule } = alert
+    requireValid(
+      Number.isSafeInteger(number) && number > 0 && !seen.has(number),
+      'Invalid or repeated code scanning alert number.',
+    )
+    seen.add(number)
+    const status =
+      state === 'open' ? 'open' : ['fixed', 'dismissed', 'closed'].includes(state) ? 'closed' : 'unknown'
+    // Diagnostic rule.severity (error, warning, note) is a separate scale.
+    const level = rule.security_severity_level
+    emit(rule.id, ['critical', 'high', 'medium', 'low'].includes(level) ? level : 'unrated', status)
+  }
+  return true
+}
+
+function securityCommandCenter(data, emit) {
+  requireValid(
+    object(data) && Array.isArray(data.listFindingsResults),
+    'Expected an SCC v2 ListFindingsResponse.',
+  )
+  const { listFindingsResults, nextPageToken, totalSize } = data
+  requireValid(
+    (nextPageToken === undefined || typeof nextPageToken === 'string') &&
+      (totalSize === undefined || (Number.isSafeInteger(totalSize) && totalSize >= 0)),
+    'Invalid SCC pagination metadata.',
+  )
+  const seen = new Set()
+  for (const entry of listFindingsResults) {
+    const finding = entry?.finding
+    requireValid(object(finding) && string(finding.name), 'Invalid SCC finding.')
+    requireValid(!seen.has(finding.name), 'Repeated SCC finding name.')
+    seen.add(finding.name)
+    // Muting changes visibility. An active finding still requires attention.
+    const status = finding.state === 'ACTIVE' ? 'open' : finding.state === 'INACTIVE' ? 'closed' : 'unknown'
+    const level = finding.severity
+    emit(
+      finding.category,
+      ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'].includes(level) ? severity(level) : 'unrated',
+      status,
+    )
+  }
+  // Also catch a final page exported on its own, without earlier findings.
+  return !nextPageToken && totalSize === listFindingsResults.length
 }
 
 function securityHub(data, emit) {
@@ -164,7 +219,14 @@ function normalized(data, emit) {
   }
   return true
 }
-const readers = { dependabot, securityhub: securityHub, sarif, normalized }
+const readers = {
+  dependabot,
+  codescanning: codeScanning,
+  securityhub: securityHub,
+  scc: securityCommandCenter,
+  sarif,
+  normalized,
+}
 const counts = () => ({
   open: 0,
   closed: 0,
@@ -223,7 +285,10 @@ export function posture(snapshot) {
       for (const bucket of buckets) bucket.expected++
     }
     for (const report of input.reports ?? []) {
-      requireValid(object(report) && formats.includes(report.format), 'Unsupported report format.')
+      requireValid(
+        object(report) && typeof report.format === 'string' && Object.hasOwn(readers, report.format),
+        'Unsupported report format.',
+      )
       const { format, data, complete = false } = report
       const captured = timeMs(report.capturedAt)
       requireValid(captured <= asOf && typeof complete === 'boolean', 'Invalid report cutoff or completeness.')

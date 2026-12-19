@@ -1282,3 +1282,25 @@ dialog p a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+@media (max-width: 935px) and (min-width: 661px) {
+  .bar .github {
+    display: none;
+  }
+  .bar .primary {
+    margin-left: auto;
+  }
+  .bar,
+  nav {
+    gap: 12px;
+  }
+  nav {
+    font-size: 13px;
+  }
+}
+@media (max-width: 425px) {
+  .bar nav {
+    font-size: 12px;
+    gap: 3px;
+  }
+}

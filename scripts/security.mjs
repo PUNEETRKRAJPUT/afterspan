@@ -3,19 +3,43 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { review, summary } from '../site/core/review.mjs'
 import { limits } from '../site/core/evidence.mjs'
 
-export function runSecurity(args) {
-  const usage = 'afterspan security SNAPSHOT.json [--baseline EARLIER.json] [--details] [--strict]'
+import { triage, triageNotes } from '../site/core/triage.mjs'
+import { draftQuestions, modelInput } from './briefing.mjs'
+
+export async function runSecurity(args) {
+  const usage =
+    'afterspan security SNAPSHOT.json [--baseline EARLIER.json] [--details] [--strict] [--brief [--ai local|openai [--send-counts]] | --preview-ai]'
   if (!args.length || args.includes('--help')) {
     console.log(usage)
     return
   }
-  const details = args.includes('--details'),
-    strict = args.includes('--strict')
-  args = args.filter((x) => x !== '--details' && x !== '--strict')
+  const flags = new Set(['--details', '--strict', '--brief', '--preview-ai', '--send-counts'])
+  const argsByKey = new Map()
+  let manifest
+  while (args.length) {
+    const flag = args.shift()
+    if (!flag.startsWith('-') && !manifest && flag) {
+      manifest = flag
+      continue
+    }
+    if (argsByKey.has(flag)) throw Error(usage)
+    if (flags.has(flag)) argsByKey.set(flag, true)
+    else if (['--ai', '--baseline'].includes(flag) && args[0] && !args[0].startsWith('-'))
+      argsByKey.set(flag, args.shift())
+    else throw Error(usage)
+  }
+  if (!manifest) throw Error(usage)
+  const details = argsByKey.has('--details'),
+    strict = argsByKey.has('--strict')
+  const baseline = argsByKey.get('--baseline'),
+    brief = argsByKey.has('--brief')
+  const preview = argsByKey.has('--preview-ai'),
+    provider = argsByKey.get('--ai')
+  const consent = argsByKey.has('--send-counts')
   if (
-    !args.length ||
-    args[0].startsWith('-') ||
-    !(args.length === 1 || (args.length === 3 && args[1] === '--baseline'))
+    (preview && (details || brief)) ||
+    (provider && (!brief || details)) ||
+    (consent && provider !== 'openai')
   )
     throw Error(usage)
   function load(path) {
@@ -48,8 +72,16 @@ export function runSecurity(args) {
       }
     return snapshot
   }
-  const report = review(load(args[0]), args.length === 3 ? load(args[2]) : undefined)
-  console.log(JSON.stringify(details ? report : summary(report), null, 2))
+  const report = review(load(manifest), baseline ? load(baseline) : undefined)
+  if (preview || provider) {
+    const input = modelInput(report, triage(report).totals)
+    if (preview) console.log(JSON.stringify(input, null, 2))
+    else {
+      const questions = await draftQuestions(input, provider, consent)
+      console.log(triageNotes(report) + questions)
+    }
+  } else if (brief) console.log(triageNotes(report, details))
+  else console.log(JSON.stringify(details ? report : summary(report), null, 2))
   const t = report.totals
   if (
     strict &&

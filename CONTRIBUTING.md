@@ -4,7 +4,9 @@ Use Node 22 or newer. Run `npm test` and `npm start`. Make changes in a topic br
 
 ## Work on comparisons
 
-The event reader, reconciliation rules, approval audit and security snapshot review live in `site/core/`. The UI and CLI call the same functions. Keep input adapters separate from evidence decisions, include a negative test and check both clients. Use `python3 examples/orders/generate.py --check` to verify the example. If the fictional security snapshots change, run `node scripts/samples.mjs` to refresh the static demo. The browser policy blocks outgoing connections. Keep the optional log reader in `scripts/` outside the Pages deployment.
+The event reader, reconciliation rules, approval audit and security snapshot review live in `site/core/`. The UI and CLI call the same functions. Keep input adapters separate from evidence decisions, include a negative test and check both clients. Use `python3 examples/orders/generate.py --check` to verify the example. If the fictional security snapshots change, run `node scripts/samples.mjs` to refresh the static demo. The browser policy blocks outgoing connections. Keep optional provider connections in `scripts/` outside the Pages deployment. For replay fixture changes run `node scripts/replay-samples.mjs`. Test the browser and CLI against the downloaded files. Never include credentials or private evidence in examples. The optional model, workflow health and log adapters use test doubles during CI.
+
+The daily runbooks follow the published detector index. The prepared verification steps in `site/runbooks/checks.mjs` follow manifest order. A runbook is visible when its module appears in `site/drills.mjs`. The library runs each detector against the simulated evidence and links back to the drill. The tests enforce matching IDs, verification text, recovery markers and stable links. No second clock or cursor is needed.
 
 ## Add a drill
 

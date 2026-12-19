@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Afterspan · Event reconciliation</title>
+    <meta
+      name="description"
+      content="Trace missed orders, duplicate writes and AI agent actions across local exports. Review security findings. Open source and read-only."
+    />
+    <link rel="canonical" href="https://puneetkumar.in/afterspan/pipeline.html" />
+    <meta property="og:title" content="Afterspan · Event reconciliation" />
+    <meta
+      property="og:description"
+      content="Follow a committed change through the outbox, Kafka and the warehouse. Check agent approvals against real effects."
+    />
+    <meta property="og:image" content="https://puneetkumar.in/afterspan/workbench.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="app.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="./"><img width="32" height="32" src="mark.svg" alt="" />Afterspan</a>
+        <nav>
+          <a href="./">Replay check</a><a aria-current="page" href="pipeline.html">Pipeline</a
+          ><a href="security/">Security</a><a href="runbooks/">Runbooks</a><a href="docs/">Docs</a>
+        </nav>
+        <a href="https://github.com/PUNEETRKRAJPUT/afterspan" class="github"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+        <button id="import" class="primary"><span data-icon="upload"></span> Import files</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>Enable JavaScript for local analysis, or use the <a href="docs/">Node CLI</a>.</noscript>
+      <div class="headline">
+        <div>
+          <div class="kicker"><i></i> Event reconciliation</div>
+          <h1>
+            <button type="button" id="dataset" aria-haspopup="dialog">
+              <span id="title">Order pipeline</span> <span data-icon="down"></span></button
+            ><span class="chip" id="mode">Demo</span>
+          </h1>
+          <p id="explain">Check which orders went missing, arrived late or took effect twice.</p>
+        </div>
+        <div class="actions">
+          <button id="switch">AI refunds ↗</button
+          ><button id="settings"><span data-icon="settings"></span> Scope</button
+          ><button id="export"><span data-icon="download"></span> Export</button>
+        </div>
+      </div>
+      <section aria-label="Pipeline" class="map">
+        <div class="maphead">
+          <strong id="scope"></strong><span class="cutoff" id="cutoff"></span
+          ><button id="motion" aria-label="Pause flow animation"><span data-icon="pause"></span></button>
+        </div>
+        <div class="plot" id="plot"></div>
+        <div class="totals" id="totals" aria-label="Filter by status"></div>
+      </section>
+      <div class="work">
+        <section class="panel list" aria-label="Events">
+          <div class="tools">
+            <h2 id="count" aria-live="polite">Events</h2>
+            <label class="search"
+              ><span data-icon="search"></span
+              ><input
+                id="search"
+                aria-label="Search all observations"
+                placeholder="Search ID, trace, key…"
+                type="search"
+                maxlength="256"
+            /></label>
+          </div>
+          <div id="filters"></div>
+          <div class="tablehead">
+            <span>Event ID</span><span>Finding</span><span id="measure">Time to sink</span>
+          </div>
+          <div id="events"></div>
+          <div id="pager"></div>
+        </section>
+        <section class="panel inspector" id="inspector" aria-label="Event details" tabindex="-1"></section>
+      </div>
+      <footer>
+        <span><span data-icon="lock"></span> Files stay in this tab. No uploads.</span
+        ><a href="docs/#limits">Limits and assumptions ↗</a
+        ><a href="https://puneetkumar.in/">By Puneet Kumar ↗</a>
+      </footer>
+    </main>
+    <dialog id="picker" aria-labelledby="picktitle">
+      <div class="dialoghead">
+        <h2 id="picktitle">Choose an investigation</h2>
+        <button data-close aria-label="Close">×</button>
+      </div>
+      <button class="choice" data-demo="orders">
+        <span data-icon="layers"></span
+        ><span>Order pipeline<small>Follow 256 events from the order store to the warehouse.</small></span>
+      </button>
+      <button class="choice" data-demo="refunds">
+        <span data-icon="shield"></span
+        ><span
+          >AI refund approvals<small
+            >Compare 48 approvals and requests with tool calls and ledger entries.</small
+          ></span
+        >
+      </button>
+      <a class="choice" href="security/"
+        ><span data-icon="lock"></span
+        ><span
+          >Security coverage<small>Review exported alerts and gaps across your inventory.</small></span
+        ></a
+      >
+      <p>Both event demos use fictional data. Loading a demo replaces this tab’s snapshot.</p>
+    </dialog>
+    <dialog id="editor" aria-labelledby="editorTitle">
+      <div class="dialoghead">
+        <h2 id="editorTitle">Import evidence</h2>
+        <button data-close aria-label="Close">×</button>
+      </div>
+      <div id="upload">
+        <label for="files" id="drop"
+          ><span data-icon="upload"></span> Drop files or choose exports
+          <small>CSV, JSON, JSONL or one snapshot bundle · 8 MiB total</small
+          ><input id="files" type="file" multiple
+        /></label>
+        <div id="sources"></div>
+        <p>
+          <a href="docs/" target="_blank" rel="noopener">Field guide ↗</a> ·
+          <a href="docs/orders.json" download>Sample bundle ↓</a> ·
+          <a href="docs/refunds.json" download>AI sample ↓</a>
+        </p>
+      </div>
+      <label
+        >Investigation<select id="policy">
+          <option value="delivery">Event delivery</option>
+          <option value="approval">AI approval audit</option>
+        </select></label
+      >
+      <div class="pair">
+        <label>Cutoff (UTC)<input type="datetime-local" step=".001" id="asof" /></label
+        ><label>Target (ms)<input type="number" id="slo" min="0" step="1" required /></label>
+      </div>
+      <h3>Path and coverage</h3>
+      <p>
+        Include only stages on this route. Mark a stage exhaustive only if its full history for these IDs is
+        available through the cutoff. Keep sampled logs partial.
+      </p>
+      <div id="stages"></div>
+      <div id="error" role="alert"></div>
+      <div class="actions">
+        <button data-close>Cancel</button><button id="analyze" class="primary">Reconcile</button>
+      </div>
+    </dialog>
+    <dialog id="reports" aria-labelledby="reportTitle">
+      <div class="dialoghead">
+        <h2 id="reportTitle">Export investigation</h2>
+        <button data-close aria-label="Close">×</button>
+      </div>
+      <p>
+        Reports include every finding, regardless of filters. Default exports replace IDs with case numbers
+        and omit original values. Review before sharing.
+      </p>
+      <button class="choice" id="md"><span data-icon="download"></span> Markdown brief</button>
+      <button class="choice" id="json"><span data-icon="download"></span> JSON report</button>
+      <label class="agree"
+        ><input type="checkbox" id="include" /> Include private event IDs and cutoff in JSON</label
+      >
+    </dialog>
+  </body>
+</html>

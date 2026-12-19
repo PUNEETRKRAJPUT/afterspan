@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Incident runbooks · Afterspan</title>
+    <meta
+      name="description"
+      content="Find a failure by error code, inspect the first detector match and download a Markdown checklist for your on-call handoff."
+    />
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../app.css" />
+    <link rel="stylesheet" href="runbooks.css" />
+    <script type="module" src="runbooks.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="../"><img width="32" height="32" src="../mark.svg" alt="" />Afterspan</a>
+        <nav>
+          <a href="../">Replay check</a>
+          <a href="../pipeline.html">Pipeline</a><a href="../security/">Security</a>
+          <a aria-current="page" href="./">Runbooks</a>
+          <a href="../docs/">Docs</a>
+        </nav>
+        <a href="https://github.com/PUNEETRKRAJPUT/afterspan" class="github">GitHub ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>Enable JavaScript to load published runbooks.</noscript>
+      <div class="headline">
+        <div>
+          <div class="kicker"><i></i> On call</div>
+          <h1>Incident runbooks</h1>
+          <p>Find a symptom, inspect the evidence and take a recovery checklist back to your team.</p>
+        </div>
+      </div>
+      <div class="library">
+        <aside aria-label="Published runbooks">
+          <label class="search">
+            <span data-icon="search"></span>
+            <input
+              type="search"
+              aria-label="Search published runbooks by topic, service or error"
+              placeholder="Service, topic or error code…"
+              id="query"
+              maxlength="128"
+            />
+          </label>
+          <div class="browse">
+            <span id="count" role="status"></span>
+            <a id="latest" href="./">Latest ↑</a>
+          </div>
+          <div id="results"></div>
+          <button type="button" id="reset" hidden>Clear search</button>
+        </aside>
+        <div>
+          <p role="status" id="notice"></p>
+          <article class="panel" hidden aria-labelledby="problem">
+            <div class="intro">
+              <div id="context" class="kicker"></div>
+              <h2 id="problem" tabindex="-1"></h2>
+              <p id="summary"></p>
+            </div>
+            <ol>
+              <li>
+                <h3>First detector match</h3>
+                <div class="observation" id="first"></div>
+              </li>
+              <li>
+                <h3>What to check</h3>
+                <p id="check"></p>
+                <details>
+                  <summary>What happened in this drill?</summary>
+                  <p id="explanation"></p>
+                </details>
+              </li>
+              <li>
+                <h3>Recovery marker</h3>
+                <div class="observation" id="marker"></div>
+              </li>
+              <li>
+                <h3>Verify recovery</h3>
+                <p id="verify"></p>
+              </li>
+            </ol>
+            <div class="handoff">
+              <div class="actions">
+                <button type="button" class="primary" id="download">
+                  <span data-icon="download"></span>Download Markdown
+                </button>
+                <a id="practice" href="../lab.html">Practice in the lab →</a>
+              </div>
+              <p id="caution"></p>
+            </div>
+          </article>
+        </div>
+      </div>
+      <footer>
+        <span><span data-icon="lock"></span> Search runs in your browser.</span>
+        <a href="../docs/#limits">Limits and assumptions ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

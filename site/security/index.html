@@ -7,14 +7,15 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Security coverage · Afterspan</title>
+    <title>Security review · Afterspan</title>
     <meta
       name="description"
-      content="Trace missed orders, duplicate writes and AI agent actions across local exports. Review security findings. Open source and read-only."
+      content="Review open findings, incomplete reports and count changes across your inventory. Work locally from existing security exports and share a redacted brief."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="../mark.svg" />
     <link rel="stylesheet" href="../app.css" />
+    <link rel="stylesheet" href="triage.css" />
     <script type="module" src="security.mjs"></script>
   </head>
   <body>
@@ -22,8 +23,9 @@
       <div class="wrap bar">
         <a class="brand" href="../"><img width="32" height="32" src="../mark.svg" alt="" />Afterspan</a>
         <nav>
-          <a href="../">Reconcile</a><a aria-current="page" href="./">Security</a
-          ><a href="../lab.html">Replay lab</a><a href="../docs/">Docs</a>
+          <a href="../">Replay check</a><a href="../pipeline.html">Pipeline</a
+          ><a aria-current="page" href="./">Security</a><a href="../runbooks/">Runbooks</a
+          ><a href="../docs/">Docs</a>
         </nav>
         <a href="https://github.com/PUNEETRKRAJPUT/afterspan" class="github">GitHub ↗</a>
         <button id="import" class="primary"><span data-icon="upload"></span> Import files</button>
@@ -32,13 +34,63 @@
     <main class="wrap">
       <div class="headline">
         <div>
-          <div class="kicker"><i></i> Security review</div>
-          <h1>Report coverage <span id="mode" class="chip">Demo</span></h1>
-          <p>Match existing security reports to the assets you expected them to cover.</p>
+          <div class="kicker"><i></i> Local report review <span id="mode" class="chip">Demo</span></div>
+          <h1>What needs a security review?</h1>
+          <p>Check existing findings against your inventory. See where reports are missing or out of date.</p>
         </div>
-        <button id="export"><span data-icon="download"></span> Export counts</button>
+        <div class="downloads">
+          <button id="brief"><span data-icon="download"></span> Redacted brief</button>
+          <button id="export">Export counts</button>
+        </div>
       </div>
-      <section class="map security" aria-label="Coverage by scope">
+      <section class="map security priorities" aria-labelledby="story">
+        <div class="queue-head">
+          <div>
+            <h2 id="story" aria-live="polite"></h2>
+            <p id="context"></p>
+          </div>
+          <a href="../docs/#security">Run locally or use optional AI ↗</a>
+        </div>
+        <div id="priorities" class="totals" role="group" aria-label="Filter the asset list"></div>
+      </section>
+      <div class="work">
+        <section class="panel list" aria-label="Asset inventory">
+          <div class="tools">
+            <h2 id="inventory" aria-live="polite">Inventory</h2>
+            <label class="search"
+              ><span data-icon="search"></span
+              ><input
+                id="search"
+                type="search"
+                placeholder="Find asset, scope or case…"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Filter assets"
+            /></label>
+          </div>
+          <div class="matrix tablehead">
+            <span>Asset and scope</span><span>Review reason</span><span>Coverage</span><span>Open</span
+            ><span>Δ</span>
+          </div>
+          <div id="assets"></div>
+          <div id="pager"></div>
+        </section>
+        <section
+          class="panel inspector"
+          id="inspector"
+          tabindex="-1"
+          aria-label="Reported findings"
+        ></section>
+      </div>
+      <p id="delta"></p>
+      <div class="handoff">
+        <span
+          ><span data-icon="lock"></span> The Markdown brief includes every review case. It omits asset names,
+          scopes, layers and rule IDs.</span
+        >
+        <button id="restore" hidden>Restore demo</button>
+      </div>
+      <section class="map security coverage" aria-label="Coverage by scope">
         <div class="score">
           <div>
             <b id="percent"></b>
@@ -50,33 +102,11 @@
         <div class="totals" id="totals"></div>
       </section>
       <p id="note">
-        Coverage measures fresh, complete reports. It says nothing about breach probability. Counts include
-        reports with limited coverage.
+        Coverage counts current, complete reports for each asset in its scope and layer. Finding counts
+        include partial and stale reports. A missing report leaves the status unknown.
       </p>
-      <div class="work">
-        <section class="panel list" aria-label="Asset inventory">
-          <div class="tools">
-            <h2 id="inventory">Inventory</h2>
-            <label class="search"
-              ><span data-icon="search"></span
-              ><input
-                id="search"
-                type="search"
-                placeholder="Filter assets or scopes…"
-                aria-label="Filter assets"
-            /></label>
-          </div>
-          <div class="matrix tablehead">
-            <span>Asset and scope</span><span>Coverage</span><span>Open</span><span>Δ</span>
-          </div>
-          <div id="assets"></div>
-          <div id="pager"></div>
-        </section>
-        <section class="panel inspector" id="inspector" tabindex="-1" aria-label="Reported findings"></section>
-      </div>
-      <p id="delta"></p>
       <footer>
-        <span><span data-icon="lock"></span> Existing reports only. No network scans or uploads.</span
+        <span><span data-icon="lock"></span> Existing reports only. No uploads or scans.</span
         ><a href="../docs/#security">Import guide ↗</a><a href="sample.json" download>Example snapshot ↓</a
         ><a href="baseline.json" download>Baseline ↓</a>
       </footer>
@@ -87,7 +117,7 @@
         <button data-close aria-label="Close">×</button>
       </div>
       <p>
-        Use an inventory snapshot with embedded Dependabot, AWS Security Hub, SARIF or normalized findings. The
+        Use an inventory snapshot with embedded security reports. The
         <a href="../docs/#security">guide</a> describes the schema.
         <a href="sample.json" download>Get the sample ↓</a>
       </p>

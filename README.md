@@ -1,35 +1,70 @@
 # Afterspan
 
-[Open the workbench](https://puneetrkrajput.github.io/afterspan/) · [AI refund audit](https://puneetrkrajput.github.io/afterspan/?demo=refunds) · [Security coverage](https://puneetrkrajput.github.io/afterspan/security/) · [Field guide](https://puneetrkrajput.github.io/afterspan/docs/)
+**Check for duplicate writes before replaying events.** A retry list contains five orders. The warehouse has five receipts. One order was written twice and another never arrived by the cutoff. Afterspan shows which is which.
 
-**The queue recovered. Which orders still need attention?** Match accepted changes with outbox entries, CDC observations, Kafka records, consumer attempts and committed effects. Inspect one event at a time before deciding what, if anything, to repair.
+[Try the five-order demo](https://puneetkumar.in/afterspan/) · [Review security reports](https://puneetkumar.in/afterspan/security/) · [Incident runbooks](https://puneetkumar.in/afterspan/runbooks/) · [Field guide](https://puneetkumar.in/afterspan/docs/)
 
-[![Order pipeline and the evidence for an overdue outbox event](site/workbench.png)](https://puneetrkrajput.github.io/afterspan/)
+[![Five order events mapped to five receipts. One event forks to two receipts and another has no match.](site/replay.png)](https://puneetkumar.in/afterspan/)
 
-Afterspan works on bounded local exports. It runs in the browser and on Node.js 22+ without a database, hosted account or runtime dependencies. It cannot change your infrastructure or determine that replay is safe.
-
-## Try it in a minute
+## Get an answer in a minute
 
 ```sh
 git clone https://github.com/PUNEETRKRAJPUT/afterspan.git
 cd afterspan
+node cli.mjs replay --demo
+node cli.mjs replay --demo --after-demo --json
+```
+
+| Before replay | After recovery |
+| --- | --- |
+| Three events have one receipt each. One of them has two consumer observations. | Two still match. One now has a second receipt. |
+| One event has two receipts. | The duplicate remains. |
+| One event is overdue with no receipt. | A late receipt arrived. The missed target stays visible. |
+
+Use Node.js 22+ with no runtime dependencies or open the browser demo. Both process files locally. Afterspan never publishes a message or modifies your infrastructure. A snapshot cannot prove that replay is safe.
+
+## Bring a retry list
+
+```sh
+node cli.mjs replay before.json --ids retry-ids.txt --after after.json --strict
+```
+
+Use a stable operation ID per line and one expected receipt per event. Omit `--after` for the first check. Missing evidence, changed receipts and shared IDs block sign-off. Exit 2 means review is needed. Exit 0 with `--strict` means the listed writes **already have matching receipts**. Keep the decision to replay separate. [See input examples and limits](docs/replay.md).
+
+## Review security reports
+
+```sh
+node cli.mjs security site/security/sample.json --baseline site/security/baseline.json --brief
+```
+
+The example surfaces four assets with open critical or high findings and three reporting gaps. Compare your own inventory with existing Dependabot, GitHub code scanning, AWS Security Hub, Google Cloud SCC, SARIF or normalized exports. Get a prioritized list of questions for each owner. Missing reports stay visible. Coverage measures evidence freshness and completeness. It cannot predict attacks.
+
+[Report formats](docs/posture.md) · [Read selected GitHub workflow statuses](docs/workflow-health.md) · [Optional AI questions from counts only](docs/briefing.md)
+
+The default brief requires no model or API key. The optional CLI can use a local Ollama model or send aggregate counts to OpenAI with explicit opt-in. Always review `--preview-ai` and your organization’s data policy first.
+
+## Trace the full pipeline
+
+```sh
+node cli.mjs reconcile --demo orders
 node cli.mjs reconcile --config examples/orders/manifest.json
 node cli.mjs reconcile --demo refunds --json
-node cli.mjs security site/security/sample.json --baseline site/security/baseline.json
 npm test
 npm start
 ```
 
-Open [the local workbench](http://127.0.0.1:4178/). In the [SQLite example](examples/orders/), the number of writes looks right. An order committed without an outbox record and another created two receipts. The six exports cover ten changes. Expect five issues, one uncertain event, one pending event and three clear events. You can reproduce the data with Python’s standard library.
+Open [the local workbench](http://127.0.0.1:4178/) or [the 256-event pipeline](https://puneetkumar.in/afterspan/pipeline.html). The pipeline demo follows changes from source through outbox, CDC, Kafka, consumer and warehouse. Expect 11 issues, two uncertain events, one pending event and 242 clear events.
+
+The separate [SQLite example](examples/orders/) has ten changes across six exports. Expect five issues, one uncertain event, one pending event and three clear events. Reproduce the data using Python’s standard library.
 
 ## Investigations
 
 | Question | What to bring | How to start |
 | --- | --- | --- |
-| Did a change arrive once and with the intended state? | One route, a stable event ID, authoritative commits, stage history and actual receipt IDs. | [Map your exports](https://puneetrkrajput.github.io/afterspan/docs/#data) or import the [order bundle](site/docs/orders.json). |
-| Did an AI tool act within its grant? | Single-use positive approvals, tool calls and ledger entries from independent sources. Include actor, target, action, argument digest, environment and expiry. | [Compare approval and execution](https://puneetrkrajput.github.io/afterspan/docs/#approval) with the [refund bundle](site/docs/refunds.json). |
+| Did a change arrive once and with the intended state? | One route, a stable event ID, authoritative commits, stage history and actual receipt IDs. | [Map your exports](https://puneetkumar.in/afterspan/docs/#data) or import the [order bundle](site/docs/orders.json). |
+| Did an AI tool act within its grant? | Single-use positive approvals, tool calls and ledger entries from independent sources. Include actor, target, action, argument digest, environment and expiry. | [Compare approval and execution](https://puneetkumar.in/afterspan/docs/#approval) with the [refund bundle](site/docs/refunds.json). |
 | Which systems lack current security evidence? | Declared inventory and existing Dependabot, AWS Security Hub, SARIF 2.1.0 or normalized reports. | [Compare snapshots](docs/posture.md). Coverage is the fraction of asset positions with current complete reports. It cannot estimate the chance of a breach. |
-| Where did a request slow down? | JSON logs, OTLP spans or a synthetic incident. | [Practice in the replay lab](https://puneetrkrajput.github.io/afterspan/lab.html). |
+| Where did a request slow down? | JSON logs, OTLP spans or a synthetic incident. | [Practice in the replay lab](https://puneetkumar.in/afterspan/lab.html). |
 
 **Before interpreting results** choose one tenant, environment and destination. Split valid fan-out into separate runs. Mark a stage exhaustive only when its complete history is available through the stated cutoff. A missing sampled log is inconclusive. Repeated observation alone does not establish duplicate effects. A clean comparison only covers observed IDs and supplied fields. A grant comparison checks consistency, while your application still has to enforce authorization.
 
@@ -43,13 +78,13 @@ Open [the local workbench](http://127.0.0.1:4178/). In the [SQLite example](exam
 
 ## Replay lab
 
-[Open the replay studio](https://puneetrkrajput.github.io/afterspan/lab.html) · [Practice a cache failure](https://puneetrkrajput.github.io/afterspan/?drill=cold-start#studio) · [Lab guide](https://puneetrkrajput.github.io/afterspan/lab.html#guide)
+[Open the replay studio](https://puneetkumar.in/afterspan/lab.html) · [Practice a cache failure](https://puneetkumar.in/afterspan/?drill=cold-start#studio) · [Lab guide](https://puneetkumar.in/afterspan/lab.html#guide)
 
 A pricing release goes live. Sixteen seconds later the checkout service is returning 504s. Would you increase the timeout, retry, or coalesce reads? Afterspan stops at the decision, lets you inspect the trace and shows what happened next.
 
 Each drill pairs fictional events with a JavaScript detector. Open local logs in the same studio to run those detectors on a real timeline. Follow a trace, compare error share before and after a deployment and export a Markdown brief. A detector points to evidence and suggests a check. It cannot establish cause.
 
-[![Checkout drill paused at a database pressure decision](examples/replay.png)](https://puneetrkrajput.github.io/afterspan/?drill=cold-start#studio)
+[![Checkout drill paused at a database pressure decision](examples/replay.png)](https://puneetkumar.in/afterspan/?drill=cold-start#studio)
 
 ### Lab commands
 
@@ -96,6 +131,9 @@ The [OTLP JSON](https://opentelemetry.io/docs/specs/otlp/) subset reads resource
 
 ## Maintenance
 
+[What shipped and why](docs/release-plan.md) explains the incident research, design decisions and evaluation plan. Every daily release also unlocks a [searchable runbook](https://puneetkumar.in/afterspan/runbooks/) with a recovery check and a downloadable handoff.
+
+
 [Contributing and release recovery](CONTRIBUTING.md) covers the shared parser, detector tests and the prepared 45-drill season. New drills appear on main in tested daily batches of one. The public [drill-queue branch](https://github.com/PUNEETRKRAJPUT/afterspan/tree/drill-queue) holds the work prepared in advance.
 
-Created by [Puneet Kumar](https://puneetrkrajput.github.io/). The workflow draws inspiration from [Reckon](https://github.com/piyush-gambhir/reckon) and the scenario approach in [Telephony Voice Simulator](https://github.com/piyush-gambhir/telephony-voice-simulator). Original code under [MIT](LICENSE). Inter and IBM Plex Mono retain their [font licenses](site/fonts).
+Created by [Puneet Kumar](https://puneetkumar.in/). The workflow draws inspiration from [Reckon](https://github.com/piyush-gambhir/reckon) and the scenario approach in [Telephony Voice Simulator](https://github.com/piyush-gambhir/telephony-voice-simulator). Original code under [MIT](LICENSE). Inter and IBM Plex Mono retain their [font licenses](site/fonts).

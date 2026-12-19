@@ -1,6 +1,6 @@
 # Review existing security reports
 
-Use an inventory and previously exported findings to answer two questions. Which assets have a recent, complete report? What did those reports flag? Afterspan reads local JSON. It does not connect to providers, inspect running services, discover assets or perform scans.
+Use an inventory and previously exported findings to answer two questions. Which assets have a recent, complete report? What did those reports flag? The default review reads local JSON without connecting to providers or scanning assets. See [team handoffs and optional AI](briefing.md) and the separate [GitHub Actions status reader](workflow-health.md) for opt-in modes.
 
 ## Try the example
 
@@ -59,13 +59,49 @@ Place a parsed report in `data`. The CLI also accepts a relative `path` in its p
 | Format | Data and interpretation |
 | --- | --- |
 | `dependabot` | An array of [GitHub Dependabot alerts](https://docs.github.com/en/rest/dependabot/alerts). The reader uses the GHSA ID or CVE ID and prefers the affected vulnerability’s severity over the advisory severity. Open counts as open. Fixed, dismissed and automatically dismissed count as closed. Check all pages before asserting completeness. |
+| `codescanning` | A single repository’s [GitHub code scanning alert array](https://docs.github.com/en/rest/code-scanning/code-scanning#list-code-scanning-alerts-for-a-repository). Each alert needs a unique positive `number` and a nonempty `rule.id`. Open counts as open. Fixed, dismissed and closed count as closed. The reader uses `rule.security_severity_level` and ignores the diagnostic level in `rule.severity`. GitHub keeps [pagination in HTTP Link headers](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api). Verify the export includes every page before marking it complete. |
 | `securityhub` | An AWS [GetFindings](https://docs.aws.amazon.com/securityhub/1.0/APIReference/API_GetFindings.html) response or an array of [ASFF findings](https://docs.aws.amazon.com/securityhub/1.0/APIReference/API_AwsSecurityFinding.html). A continuation token forces partial coverage. The rule uses the compliance control ID or a generator alias. Only the [severity label](https://docs.aws.amazon.com/securityhub/1.0/APIReference/API_Severity.html) is interpreted. Active new and notified [workflow states](https://docs.aws.amazon.com/securityhub/1.0/APIReference/API_Workflow.html) count as open. Archived, suppressed, resolved or passed observations count as closed. |
+| `scc` | A Google Cloud Security Command Center v2 [ListFindingsResponse](https://docs.cloud.google.com/security-command-center/docs/reference/rest/v2/ListFindingsResponse). Each item in `listFindingsResults` needs a nested [finding](https://docs.cloud.google.com/security-command-center/docs/reference/rest/v2/organizations.sources.locations.findings) with a unique `name` and a `category`. Active findings count as open even when muted. Inactive counts as closed. A nonempty `nextPageToken`, missing `totalSize` or mismatch between that total and the array length makes the export partial. |
 | `sarif` | An inline [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html) document with driver rules and results. No runs, missing results or unsuccessful invocations force partial coverage. Pass, informational and inapplicable outcomes are skipped. A failure is open. Accepted suppressions and absent baseline results are closed. Review and undecided outcomes are unknown. External property files and extension rule tables are outside this subset. |
-| `normalized` | An array using the four fields in the example. Map previously exported Azure, Google Cloud, database or application findings to declared aliases offline. Multiple assets can share a report when every finding names one of them. Split reports with different coverage boundaries. |
+| `normalized` | An array using the four fields in the example. Map other Azure, Google Cloud, database or application exports to declared aliases offline. Multiple assets can share a report when every finding names one of them. Split reports with different coverage boundaries. |
 
 A closed finding describes a workflow decision. Suppression, archival and dismissal do not prove remediation. Unknown statuses are counted separately. Severity totals include only open observations. The accepted normalized severities are `critical`, `high`, `medium`, `low`, `info` and `unrated`. Supported statuses are `open`, `closed` and `unknown`.
 
 For SARIF, the reader uses [security-severity scores](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support) on the result or linked driver rule. Local bands start at 9 for critical, 7 for high and 4 for medium. Positive values below 4 are low. Missing scores, zero or scores outside the 0–10 range remain unrated. A diagnostic level of error alone has no security score.
+
+### Compare repository and cloud evidence
+
+Save this synthetic example as `evidence.json` and run `node cli.mjs security evidence.json --strict`. The repository report is complete. The cloud report has one of two findings, leaving coverage at 50%. The active high finding still counts and the gate exits with code 2.
+
+```json
+{
+  "asOf": 200,
+  "maxAgeMs": 50,
+  "scopes": [
+    {
+      "scope": "Demo", "layer": "Code", "assets": ["orders"],
+      "reports": [{
+        "format": "codescanning", "capturedAt": 190, "assets": ["orders"], "complete": true,
+        "data": [{"number": 1, "state": "fixed", "rule": {"id": "demo/check", "security_severity_level": "low"}}]
+      }]
+    },
+    {
+      "scope": "Demo", "layer": "Cloud", "assets": ["warehouse"],
+      "reports": [{
+        "format": "scc", "capturedAt": 190, "assets": ["warehouse"], "complete": true,
+        "data": {
+          "listFindingsResults": [
+            {"finding": {"name": "demo-item", "category": "DEMO", "state": "ACTIVE", "severity": "HIGH"}}
+          ],
+          "totalSize": 2
+        }
+      }]
+    }
+  ]
+}
+```
+
+Both formats map critical, high, medium and low security severities. Missing or unexpected levels remain unrated and unrecognized states remain unknown. GitHub rule IDs and SCC categories always receive local aliases. Matching names within one format share a rule count, so check for naming overlaps across tools or sources. The default summary omits all rule labels.
 
 ## Boundaries and privacy
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { runSecurity } from './scripts/security.mjs'
 import { run } from './scripts/reconcile.mjs'
+import { runReplay } from './scripts/replay.mjs'
 import { statSync, readFileSync } from 'node:fs'
 import { readFiles, maxBytes, simulate } from './site/core/records.mjs'
 import { report, markdown } from './site/core/analysis.mjs'
@@ -9,9 +10,12 @@ const args = process.argv.slice(2)
 const paths = args.filter((a) => a !== '--json')
 try {
   if (args[0] === 'reconcile') run(args.slice(1))
-  else if (args[0] === 'security') runSecurity(args.slice(1))
+  else if (args[0] === 'replay') runReplay(args.slice(1))
+  else if (args[0] === 'security') await runSecurity(args.slice(1))
   else if (!paths.length || args.includes('--help'))
-    console.log('afterspan [--json] FILE... | --demo ID | --list | reconcile --help | security --help')
+    console.log(
+      'afterspan [--json] FILE... | --demo ID | --list | replay --help | reconcile --help | security --help',
+    )
   else if (paths[0] === '--list') console.log(drills.map((d) => d.id + '  ' + d.title).join('\n'))
   else {
     let rows

@@ -1,0 +1,18 @@
+{
+  "scope": "Checkout",
+  "maxAgeMs": 172800000,
+  "workflows": [
+    {
+      "repository": "synthetic-team/example-one",
+      "workflowId": 123456,
+      "branch": "main",
+      "alias": "billing-ci"
+    },
+    {
+      "repository": "synthetic-team/example-two",
+      "workflowId": 123457,
+      "branch": "release/stable",
+      "alias": "orders-ci"
+    }
+  ]
+}

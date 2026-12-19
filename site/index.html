@@ -7,167 +7,212 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Afterspan · Event reconciliation</title>
+    <title>Afterspan · Check for duplicate writes before a replay</title>
     <meta
       name="description"
-      content="Trace missed orders, duplicate writes and AI agent actions across local exports. Review security findings. Open source and read-only."
+      content="Check a retry list against committed receipts. Find duplicate and missing writes, then compare a second snapshot after recovery. Open source, read-only, local."
     />
-    <link rel="canonical" href="https://puneetrkrajput.github.io/afterspan/" />
-    <meta property="og:title" content="Afterspan · Event reconciliation" />
+    <link rel="canonical" href="https://puneetkumar.in/afterspan/" />
+    <meta property="og:title" content="Afterspan · Before you replay, see what already committed." />
     <meta
       property="og:description"
-      content="Follow a committed change through the outbox, Kafka and the warehouse. Check agent approvals against real effects."
+      content="Five orders. Five receipts. One missing write. See what a row count misses, then check your own exports locally."
     />
-    <meta property="og:image" content="https://puneetrkrajput.github.io/afterspan/workbench.png" />
+    <meta property="og:image" content="https://puneetkumar.in/afterspan/replay.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="app.css" />
-    <script type="module" src="app.mjs"></script>
+    <link rel="stylesheet" href="replay.css" />
+    <script type="module" src="start.mjs"></script>
   </head>
   <body>
     <header>
       <div class="wrap bar">
-        <a class="brand" href="./"><img width="32" height="32" src="mark.svg" alt="" />Afterspan</a>
+        <a class="brand" href="./"><img width="34" height="34" src="mark.svg" alt="" />Afterspan</a>
         <nav>
-          <a aria-current="page" href="./">Reconcile</a><a href="security/">Security</a
-          ><a href="lab.html">Replay lab</a><a href="docs/">Docs</a>
+          <a aria-current="page" href="./">Replay check</a>
+          <a href="pipeline.html">Pipeline</a><a href="security/">Security</a>
+          <a href="runbooks/">Runbooks</a>
+          <a href="docs/">Docs</a>
         </nav>
         <a href="https://github.com/PUNEETRKRAJPUT/afterspan" class="github"
           >GitHub <span aria-hidden="true">↗</span></a
         >
-        <button id="import" class="primary"><span data-icon="upload"></span> Import files</button>
       </div>
     </header>
     <main class="wrap">
-      <noscript>Enable JavaScript for local analysis, or use the <a href="docs/">Node CLI</a>.</noscript>
-      <div class="headline">
-        <div>
-          <div class="kicker"><i></i> Event reconciliation</div>
-          <h1>
-            <button type="button" id="dataset" aria-haspopup="dialog">
-              <span id="title">Order pipeline</span> <span data-icon="down"></span></button
-            ><span class="chip" id="mode">Demo</span>
-          </h1>
-          <p id="explain">Check which orders went missing, arrived late or took effect twice.</p>
+      <noscript>Enable JavaScript or use the <a href="docs/#replay">local CLI</a>.</noscript>
+      <section class="lead" aria-labelledby="headline">
+        <div class="pitch">
+          <div class="kicker"><i></i> Event replay check</div>
+          <h1 id="headline">Before you replay,<br /><em>see what landed.</em></h1>
+          <p>
+            Compare a Kafka retry list with database receipts. Find missing and duplicate writes, then verify
+            what changed after recovery.
+          </p>
+          <div class="actions">
+            <button id="open" class="primary"><span data-icon="upload"></span>Check my files</button>
+            <button id="command"><span class="prompt" aria-hidden="true">›_</span>Run locally</button>
+          </div>
+          <small class="assurance"
+            ><span data-icon="lock"></span>Read-only · No uploads · No credentials</small
+          >
         </div>
-        <div class="actions">
-          <button id="switch">AI refunds ↗</button
-          ><button id="settings"><span data-icon="settings"></span> Scope</button
-          ><button id="export"><span data-icon="download"></span> Export</button>
-        </div>
-      </div>
-      <section aria-label="Pipeline" class="map">
-        <div class="maphead">
-          <strong id="scope"></strong><span class="cutoff" id="cutoff"></span
-          ><button id="motion" aria-label="Pause flow animation"><span data-icon="pause"></span></button>
-        </div>
-        <div class="plot" id="plot"></div>
-        <div class="totals" id="totals" aria-label="Filter by status"></div>
+        <figure class="diagram" aria-label="Receipt matching for the visible events">
+          <figcaption><span id="from">Order events</span><span id="to">Warehouse receipts</span></figcaption>
+          <div id="links"></div>
+        </figure>
       </section>
-      <div class="work">
-        <section class="panel list" aria-label="Events">
-          <div class="tools">
-            <h2 id="count" aria-live="polite">Events</h2>
-            <label class="search"
-              ><span data-icon="search"></span
-              ><input
-                id="search"
-                aria-label="Search all observations"
-                placeholder="Search ID, trace, key…"
-                type="search"
-                maxlength="256"
-            /></label>
+      <section class="review" aria-labelledby="story">
+        <div class="reviewtop">
+          <div>
+            <div class="kicker" id="source">Order demo · Kafka → Warehouse</div>
+            <h2 id="story" aria-live="polite">5 orders. 5 receipts. 1 missing write.</h2>
           </div>
-          <div id="filters"></div>
-          <div class="tablehead">
-            <span>Event ID</span><span>Finding</span><span id="measure">Time to sink</span>
+          <div class="switch" aria-label="Review snapshot" role="group">
+            <button id="before" aria-pressed="true">Before replay</button>
+            <button id="after" aria-pressed="false">After recovery</button>
           </div>
-          <div id="events"></div>
-          <div id="pager"></div>
-        </section>
-        <section class="panel inspector" id="inspector" aria-label="Event details" tabindex="-1"></section>
-      </div>
+        </div>
+        <div id="controls" hidden>
+          <label class="search"
+            ><span data-icon="search"></span
+            ><input
+              type="search"
+              id="query"
+              aria-label="Find event or receipt"
+              placeholder="Event or receipt ID"
+              maxlength="512"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <select id="filter" aria-label="Filter verdict"></select>
+          <button id="follow" hidden>Add later snapshot</button><button id="reset">Restore demo</button>
+        </div>
+        <div class="reviewbody">
+          <div class="ledger">
+            <div class="colhead">
+              <span>Event ID</span><span title="Consumer observations">Attempts</span><span>Receipts</span
+              ><span>Finding</span>
+            </div>
+            <div id="matches"></div>
+            <div id="pages" hidden></div>
+          </div>
+          <section id="evidence" tabindex="-1" aria-label="Receipt evidence"></section>
+        </div>
+        <div class="resultbar">
+          <span id="decision"></span>
+          <button id="report"><span data-icon="download"></span>Export report</button>
+        </div>
+        <p id="limits">
+          A missing receipt is a reason to investigate. A snapshot can’t prove a retry is safe. Afterspan
+          never sends a message or changes your data.
+        </p>
+      </section>
+      <section class="more" aria-label="More investigations">
+        <a href="pipeline.html"
+          ><span data-icon="kafka"></span
+          ><span
+            >Trace the full pipeline ↗<small>Inspect 256 orders from outbox to warehouse.</small></span
+          ></a
+        >
+        <a href="runbooks/"
+          ><span data-icon="layers"></span
+          ><span>Incident runbooks ↗<small>Check the evidence and verify recovery.</small></span></a
+        >
+        <a href="docs/#replay"
+          ><span data-icon="source"></span
+          ><span>Prepare your exports ↗<small>Get the schema, examples and CI commands.</small></span></a
+        >
+      </section>
       <footer>
-        <span><span data-icon="lock"></span> Files stay in this tab. No uploads.</span
-        ><a href="docs/#limits">Limits and assumptions ↗</a
-        ><a href="https://puneetrkrajput.github.io/">By Puneet Kumar ↗</a>
+        <span>Afterspan · MIT · <a href="https://puneetkumar.in/">Puneet Kumar</a></span>
+        <a href="?demo=refunds">AI approvals</a><a href="security/">Security coverage</a>
+        <a href="lab.html">Replay lab</a><a href="https://github.com/PUNEETRKRAJPUT/afterspan">GitHub ↗</a>
       </footer>
     </main>
-    <dialog id="picker" aria-labelledby="picktitle">
+    <dialog id="importer" aria-labelledby="importTitle">
       <div class="dialoghead">
-        <h2 id="picktitle">Choose an investigation</h2>
+        <h2 id="importTitle">Check a retry list</h2>
         <button data-close aria-label="Close">×</button>
       </div>
-      <button class="choice" data-demo="orders">
-        <span data-icon="layers"></span
-        ><span>Order pipeline<small>Follow 256 events from the order store to the warehouse.</small></span>
-      </button>
-      <button class="choice" data-demo="refunds">
-        <span data-icon="shield"></span
-        ><span
-          >AI refund approvals<small
-            >Compare 48 approvals and requests with tool calls and ledger entries.</small
-          ></span
-        >
-      </button>
-      <a class="choice" href="security/"
-        ><span data-icon="lock"></span
-        ><span>Security coverage<small>Review exported alerts and gaps across your inventory.</small></span></a
-      >
-      <p>Both event demos use fictional data. Loading a demo replaces this tab’s snapshot.</p>
-    </dialog>
-    <dialog id="editor" aria-labelledby="editorTitle">
-      <div class="dialoghead">
-        <h2 id="editorTitle">Import evidence</h2>
-        <button data-close aria-label="Close">×</button>
-      </div>
-      <div id="upload">
-        <label for="files" id="drop"
-          ><span data-icon="upload"></span> Drop files or choose exports
-          <small>CSV, JSON, JSONL or one snapshot bundle · 8 MiB total</small
-          ><input id="files" type="file" multiple
-        /></label>
-        <div id="sources"></div>
-        <p>
-          <a href="docs/" target="_blank" rel="noopener">Field guide ↗</a> ·
-          <a href="docs/orders.json" download>Sample bundle ↓</a> ·
-          <a href="docs/refunds.json" download>AI sample ↓</a>
-        </p>
-      </div>
-      <label
-        >Investigation<select id="policy">
-          <option value="delivery">Event delivery</option>
-          <option value="approval">AI approval audit</option>
-        </select></label
-      >
-      <div class="pair">
-        <label>Cutoff (UTC)<input type="datetime-local" step=".001" id="asof" /></label
-        ><label>Target (ms)<input type="number" id="slo" min="0" step="1" required /></label>
-      </div>
-      <h3>Path and coverage</h3>
       <p>
-        Include only stages on this route. Mark a stage exhaustive only if its full history for these IDs is
-        available through the cutoff. Keep sampled logs partial.
+        Use one stable event ID per intended write. Include all matching source commits and destination
+        receipts for one route, even for events outside your proposed retry list.
       </p>
-      <div id="stages"></div>
-      <div id="error" role="alert"></div>
-      <div class="actions">
-        <button data-close>Cancel</button><button id="analyze" class="primary">Reconcile</button>
+      <form id="inputForm" autocomplete="off">
+        <label>Snapshot before replay · JSON bundle<input type="file" id="first" required /></label>
+        <label>Snapshot after recovery · optional<input type="file" id="second" /></label>
+        <label
+          >Retry list · one event ID per line<textarea
+            rows="4"
+            id="ids"
+            spellcheck="false"
+            placeholder="evt_71029&#10;evt_71008"
+            required
+          ></textarea>
+        </label>
+        <label>Or fill the list from a text file<input type="file" id="listFile" /></label>
+        <p>
+          Each snapshot needs <code>options</code> and <code>rows</code>. Use the same
+          <code>options.scope</code> to compare snapshots. Up to 8 MiB and 25,000 rows per snapshot.
+          <a href="docs/#replay" target="_blank" rel="noopener">See the format ↗</a>
+        </p>
+        <p>
+          Sample files · <a href="docs/replay-before.json" download>Before ↓</a> ·
+          <a href="docs/replay-after.json" download>After ↓</a> ·
+          <a href="docs/retry-ids.txt" download>IDs ↓</a>
+        </p>
+        <div id="problem" role="alert"></div>
+        <div class="actions">
+          <button type="button" data-close>Cancel</button
+          ><button id="run" class="primary">Check receipts</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="later" aria-labelledby="laterTitle">
+      <div class="dialoghead">
+        <h2 id="laterTitle">Compare recovery</h2>
+        <button data-close aria-label="Close">×</button>
       </div>
+      <p>
+        Keep the same retry list and compare it against cumulative evidence through a later cutoff. Both
+        bundles need the same scope, path and target.
+      </p>
+      <label>Later snapshot · JSON bundle<input type="file" id="laterFile" /></label>
+      <div id="followError" role="alert"></div>
+      <div class="actions"><button id="compare" class="primary">Compare snapshots</button></div>
+    </dialog>
+    <dialog id="terminal" aria-labelledby="cliTitle">
+      <div class="dialoghead">
+        <h2 id="cliTitle">Run locally</h2>
+        <button data-close aria-label="Close">×</button>
+      </div>
+      <p>Node.js 22+ · No package installation required.</p>
+      <pre><code id="commands">git clone https://github.com/PUNEETRKRAJPUT/afterspan.git
+cd afterspan
+node cli.mjs replay --demo
+node cli.mjs replay --demo --after-demo</code></pre>
+      <p>
+        For your own data, replace the demo with <code>before.json --ids ids.txt --after after.json</code>.
+        Use <code>--strict</code> to fail CI if any listed write is unresolved or conflicting.
+      </p>
+      <p><a href="docs/#replay">Read the field guide ↗</a></p>
+      <div class="actions"><button id="copy" class="primary">Copy commands</button></div>
     </dialog>
     <dialog id="reports" aria-labelledby="reportTitle">
       <div class="dialoghead">
-        <h2 id="reportTitle">Export investigation</h2>
+        <h2 id="reportTitle">Export replay check</h2>
         <button data-close aria-label="Close">×</button>
       </div>
       <p>
-        Reports include every finding, regardless of filters. Default exports replace IDs with case numbers and
-        omit original values. Review before sharing.
+        The export covers the full retry list for the selected snapshot view, including hidden rows. By
+        default it replaces identifiers with case numbers. Review before sharing.
       </p>
       <button class="choice" id="md"><span data-icon="download"></span> Markdown brief</button>
       <button class="choice" id="json"><span data-icon="download"></span> JSON report</button>
       <label class="agree"
-        ><input type="checkbox" id="include" /> Include private event IDs and cutoff in JSON</label
+        ><input type="checkbox" id="include" /> Include private event and receipt IDs in JSON</label
       >
     </dialog>
   </body>

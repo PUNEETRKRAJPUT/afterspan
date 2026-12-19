@@ -1,0 +1,355 @@
+{
+  "options": {
+    "policy": "delivery",
+    "stages": [
+      "source",
+      "outbox",
+      "cdc",
+      "kafka",
+      "consumer",
+      "sink"
+    ],
+    "asOf": 1786700700000,
+    "sloMs": 30000,
+    "complete": [
+      "source",
+      "outbox",
+      "kafka",
+      "consumer",
+      "sink"
+    ],
+    "scope": "demo/eu/orders/warehouse"
+  },
+  "rows": [
+    {
+      "eventId": "evt_71008",
+      "key": "ord_5432",
+      "digest": "v1-eb2e2f",
+      "traceId": "0000000000000000000000ab15becad0",
+      "version": 2,
+      "service": "orders-db",
+      "stage": "source",
+      "time": 1786699960000
+    },
+    {
+      "eventId": "evt_71008",
+      "key": "ord_5432",
+      "digest": "v1-eb2e2f",
+      "traceId": "0000000000000000000000ab15becad0",
+      "version": 2,
+      "service": "orders-outbox",
+      "stage": "outbox",
+      "time": 1786699960063
+    },
+    {
+      "eventId": "evt_71008",
+      "key": "ord_5432",
+      "digest": "v1-eb2e2f",
+      "traceId": "0000000000000000000000ab15becad0",
+      "version": 2,
+      "service": "debezium",
+      "stage": "cdc",
+      "time": 1786699960195
+    },
+    {
+      "eventId": "evt_71008",
+      "key": "ord_5432",
+      "digest": "v1-eb2e2f",
+      "traceId": "0000000000000000000000ab15becad0",
+      "version": 2,
+      "service": "orders.v2",
+      "stage": "kafka",
+      "time": 1786699960338,
+      "topic": "orders.v2",
+      "partition": 1,
+      "offset": "16644"
+    },
+    {
+      "eventId": "evt_71008",
+      "key": "ord_5432",
+      "digest": "v1-eb2e2f",
+      "traceId": "0000000000000000000000ab15becad0",
+      "version": 2,
+      "service": "fulfillment",
+      "stage": "consumer",
+      "time": 1786699960555
+    },
+    {
+      "eventId": "evt_71008",
+      "key": "ord_5432",
+      "digest": "v1-eb2e2f",
+      "traceId": "0000000000000000000000ab15becad0",
+      "version": 2,
+      "service": "warehouse",
+      "stage": "sink",
+      "time": 1786699960875,
+      "effectId": "receipt_8822"
+    },
+    {
+      "eventId": "evt_71008",
+      "key": "ord_5432",
+      "digest": "v1-eb2e2f",
+      "traceId": "0000000000000000000000ab15becad0",
+      "version": 2,
+      "service": "warehouse",
+      "stage": "sink",
+      "time": 1786699960985,
+      "effectId": "receipt_8822b"
+    },
+    {
+      "eventId": "evt_71011",
+      "key": "ord_5435",
+      "digest": "v1-eb3624",
+      "traceId": "0000000000000000000000ab15bf70bd",
+      "version": 5,
+      "service": "orders-db",
+      "stage": "source",
+      "time": 1786699968700
+    },
+    {
+      "eventId": "evt_71011",
+      "key": "ord_5435",
+      "digest": "v1-eb3624",
+      "traceId": "0000000000000000000000ab15bf70bd",
+      "version": 5,
+      "service": "orders-outbox",
+      "stage": "outbox",
+      "time": 1786699968802
+    },
+    {
+      "eventId": "evt_71011",
+      "key": "ord_5435",
+      "digest": "v1-eb3624",
+      "traceId": "0000000000000000000000ab15bf70bd",
+      "version": 5,
+      "service": "debezium",
+      "stage": "cdc",
+      "time": 1786699968934
+    },
+    {
+      "eventId": "evt_71011",
+      "key": "ord_5435",
+      "digest": "v1-eb3624",
+      "traceId": "0000000000000000000000ab15bf70bd",
+      "version": 5,
+      "service": "orders.v2",
+      "stage": "kafka",
+      "time": 1786699969077,
+      "topic": "orders.v2",
+      "partition": 4,
+      "offset": "16647"
+    },
+    {
+      "eventId": "evt_71011",
+      "key": "ord_5435",
+      "digest": "v1-eb3624",
+      "traceId": "0000000000000000000000ab15bf70bd",
+      "version": 5,
+      "service": "fulfillment",
+      "stage": "consumer",
+      "time": 1786699969294
+    },
+    {
+      "eventId": "evt_71011",
+      "key": "ord_5435",
+      "digest": "v1-eb3624",
+      "traceId": "0000000000000000000000ab15bf70bd",
+      "version": 5,
+      "service": "warehouse",
+      "stage": "sink",
+      "time": 1786699969614,
+      "effectId": "receipt_8825"
+    },
+    {
+      "eventId": "evt_71012",
+      "key": "ord_5436",
+      "digest": "v1-eb38cb",
+      "traceId": "0000000000000000000000ab15bfa80c",
+      "version": 6,
+      "service": "orders-db",
+      "stage": "source",
+      "time": 1786699971600
+    },
+    {
+      "eventId": "evt_71012",
+      "key": "ord_5436",
+      "digest": "v1-eb38cb",
+      "traceId": "0000000000000000000000ab15bfa80c",
+      "version": 6,
+      "service": "orders-outbox",
+      "stage": "outbox",
+      "time": 1786699971715
+    },
+    {
+      "eventId": "evt_71012",
+      "key": "ord_5436",
+      "digest": "v1-eb38cb",
+      "traceId": "0000000000000000000000ab15bfa80c",
+      "version": 6,
+      "service": "debezium",
+      "stage": "cdc",
+      "time": 1786699971847
+    },
+    {
+      "eventId": "evt_71012",
+      "key": "ord_5436",
+      "digest": "v1-eb38cb",
+      "traceId": "0000000000000000000000ab15bfa80c",
+      "version": 6,
+      "service": "orders.v2",
+      "stage": "kafka",
+      "time": 1786699971990,
+      "topic": "orders.v2",
+      "partition": 5,
+      "offset": "16648"
+    },
+    {
+      "eventId": "evt_71012",
+      "key": "ord_5436",
+      "digest": "v1-eb38cb",
+      "traceId": "0000000000000000000000ab15bfa80c",
+      "version": 6,
+      "service": "fulfillment",
+      "stage": "consumer",
+      "time": 1786699972207
+    },
+    {
+      "eventId": "evt_71016",
+      "key": "ord_5440",
+      "digest": "v1-eb4367",
+      "traceId": "0000000000000000000000ab15c08548",
+      "version": 3,
+      "service": "orders-db",
+      "stage": "source",
+      "time": 1786699983200
+    },
+    {
+      "eventId": "evt_71016",
+      "key": "ord_5440",
+      "digest": "v1-eb4367",
+      "traceId": "0000000000000000000000ab15c08548",
+      "version": 3,
+      "service": "orders-outbox",
+      "stage": "outbox",
+      "time": 1786699983367
+    },
+    {
+      "eventId": "evt_71016",
+      "key": "ord_5440",
+      "digest": "v1-eb4367",
+      "traceId": "0000000000000000000000ab15c08548",
+      "version": 3,
+      "service": "debezium",
+      "stage": "cdc",
+      "time": 1786699983499
+    },
+    {
+      "eventId": "evt_71016",
+      "key": "ord_5440",
+      "digest": "v1-eb4367",
+      "traceId": "0000000000000000000000ab15c08548",
+      "version": 3,
+      "service": "orders.v2",
+      "stage": "kafka",
+      "time": 1786699983642,
+      "topic": "orders.v2",
+      "partition": 1,
+      "offset": "16652"
+    },
+    {
+      "eventId": "evt_71016",
+      "key": "ord_5440",
+      "digest": "v1-eb4367",
+      "traceId": "0000000000000000000000ab15c08548",
+      "version": 3,
+      "service": "fulfillment",
+      "stage": "consumer",
+      "time": 1786699983859
+    },
+    {
+      "eventId": "evt_71016",
+      "key": "ord_5440",
+      "digest": "v1-eb4367",
+      "traceId": "0000000000000000000000ab15c08548",
+      "version": 3,
+      "service": "warehouse",
+      "stage": "sink",
+      "time": 1786699984179,
+      "effectId": "receipt_8830"
+    },
+    {
+      "eventId": "evt_71029",
+      "key": "ord_5453",
+      "digest": "v1-eb65e2",
+      "traceId": "0000000000000000000000ab15c3544b",
+      "version": 2,
+      "service": "orders-db",
+      "stage": "source",
+      "time": 1786700020900
+    },
+    {
+      "eventId": "evt_71029",
+      "key": "ord_5453",
+      "digest": "v1-eb65e2",
+      "traceId": "0000000000000000000000ab15c3544b",
+      "version": 2,
+      "service": "orders-outbox",
+      "stage": "outbox",
+      "time": 1786700021067
+    },
+    {
+      "eventId": "evt_71029",
+      "key": "ord_5453",
+      "digest": "v1-eb65e2",
+      "traceId": "0000000000000000000000ab15c3544b",
+      "version": 2,
+      "service": "debezium",
+      "stage": "cdc",
+      "time": 1786700021199
+    },
+    {
+      "eventId": "evt_71029",
+      "key": "ord_5453",
+      "digest": "v1-eb65e2",
+      "traceId": "0000000000000000000000ab15c3544b",
+      "version": 2,
+      "service": "orders.v2",
+      "stage": "kafka",
+      "time": 1786700021342,
+      "topic": "orders.v2",
+      "partition": 6,
+      "offset": "16665"
+    },
+    {
+      "eventId": "evt_71029",
+      "key": "ord_5453",
+      "digest": "v1-eb65e2",
+      "traceId": "0000000000000000000000ab15c3544b",
+      "version": 2,
+      "service": "fulfillment",
+      "stage": "consumer",
+      "time": 1786700021559
+    },
+    {
+      "eventId": "evt_71029",
+      "key": "ord_5453",
+      "digest": "v1-eb65e2",
+      "traceId": "0000000000000000000000ab15c3544b",
+      "version": 2,
+      "service": "fulfillment",
+      "stage": "consumer",
+      "time": 1786700021569
+    },
+    {
+      "eventId": "evt_71029",
+      "key": "ord_5453",
+      "digest": "v1-eb65e2",
+      "traceId": "0000000000000000000000ab15c3544b",
+      "version": 2,
+      "service": "warehouse",
+      "stage": "sink",
+      "time": 1786700021879,
+      "effectId": "receipt_8843"
+    }
+  ]
+}

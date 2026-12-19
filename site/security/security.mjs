@@ -1,5 +1,6 @@
 import { $, el, button, save } from '../ui.mjs'
 import { review, summary } from '../core/review.mjs'
+import { triage, triageNotes } from '../core/triage.mjs'
 import { sample, baseline as prior } from './sample.mjs'
 import { limits } from '../core/evidence.mjs'
 const tones = { missing: 'issue', partial: 'pending', stale: 'unknown', covered: 'ok', removed: 'unknown' }
@@ -14,13 +15,72 @@ const notes = {
 }
 let report,
   active,
+  filter,
+  cases,
   page,
   operation = 0,
   groups
 const key = ({ scope, layer, asset }) => JSON.stringify([scope, layer, asset])
+const label = (n, word) => n + ' ' + word + (n === 1 ? '' : 's')
+const reasonText = {
+  critical: 'Open critical',
+  high: 'Open high',
+  unknown: 'Status unknown',
+  unrated: 'Unrated open',
+  incomplete: 'Report gap',
+  increases: 'Count up',
+  inconclusive: 'No comparison',
+  removed: 'Baseline only',
+}
+
+function priorities() {
+  const { items, totals } = triage(report)
+  cases = new Map(items.map((item) => [key(item), item]))
+  const ordered = [...items, ...report.assets.filter((asset) => !cases.has(key(asset)))]
+  const urgent = items.filter((item) => item.critical || item.high)
+  $('story').textContent = totals.review
+    ? label(totals.review, 'asset') + (totals.review === 1 ? ' needs review' : ' need review')
+    : 'No assets meet the review criteria'
+  $('context').textContent =
+    label(urgent.length, 'asset') +
+    ' with open critical or high findings · ' +
+    label(totals.incomplete, 'report gap') +
+    (report.since === undefined ? '' : ' · ' + label(totals.inconclusive, 'inconclusive comparison'))
+  const views = [
+    ['To review', items, ''],
+    ['Critical or high', urgent, 'issue'],
+    ['Report gaps', items.filter((item) => item.reasons.includes('incomplete')), 'unknown'],
+    ...(report.since !== undefined ? [['Count up', items.filter((item) => item.change > 0), 'pending']] : []),
+    ['All assets', ordered, ''],
+  ]
+  filter = items.length ? items : ordered
+  $('priorities').replaceChildren(
+    ...views.map(([name, rows, tone]) => {
+      const control = button(
+        'stat ' + tone,
+        () => {
+          filter = rows
+          for (const option of $('priorities').children)
+            option.setAttribute('aria-pressed', String(option === control))
+          $('search').value = ''
+          page = 0
+          active = null
+          render()
+        },
+        el('b', '', rows.length),
+        el('span', '', name),
+      )
+      control.setAttribute('aria-pressed', String(rows === filter))
+      return control
+    }),
+  )
+}
+
 function load(current, before, demo = false) {
   report = review(current, before)
+  priorities()
   $('mode').textContent = demo ? 'Demo' : 'Local'
+  $('restore').hidden = demo
   groups = new Map()
   for (const f of report.findings) {
     if (!groups.has(key(f))) groups.set(key(f), [])
@@ -28,7 +88,7 @@ function load(current, before, demo = false) {
   }
   const { totals: t, coveragePercent } = report
   $('percent').textContent = coveragePercent + '%'
-  $('covered').textContent = `${t.covered} of ${t.expected} assets covered`
+  $('covered').textContent = `${t.covered} of ${t.expected} current assets covered`
   $('age').textContent =
     `${new Date(report.asOf).toISOString().slice(0, 16).replace('T', ' ')} UTC · ${report.maxAgeMs % 3600000 === 0 ? report.maxAgeMs / 3600000 + ' h' : report.maxAgeMs / 1000 + ' s'} window`
   const stats = [
@@ -69,15 +129,32 @@ function show() {
   }
   const { coverage, asset, scope, layer } = active
   const heading = el('div', 'heading', el('h2', '', asset), el('span', 'tag ' + tones[coverage], coverage))
+  const item = cases.get(key(active))
   const intro = el(
     'div',
     'finding ' + tones[coverage],
     el('h3', '', scope + ' · ' + layer),
     el('p', '', notes[coverage]),
   )
-  box.replaceChildren(heading, intro)
+  box.replaceChildren(heading)
+  if (item) {
+    const facts = el(
+      'div',
+      'case-evidence',
+      el('div', 'kicker', item.ref + ' · ' + scope + ' · ' + layer),
+      el('h3', '', item.evidence.join(' · ')),
+      el('p', '', notes[coverage]),
+      el('h3', '', 'Ask the owner'),
+      el('ul', '', ...item.questions.map((q) => el('li', '', q))),
+    )
+    box.append(facts)
+  } else box.append(intro)
   const list = groups.get(key(active)) ?? []
-  const entries = el('div', 'timeline', el('h3', '', list.length + ' report entries'))
+  const entries = el(
+    'div',
+    'timeline',
+    el('h3', '', list.length === 1 ? '1 report entry' : list.length + ' report entries'),
+  )
   let offset = 0
   function add() {
     entries.querySelector('button')?.remove()
@@ -103,22 +180,25 @@ function show() {
     if (list.length > offset) entries.append(button('', add, 'More entries'))
   }
   add()
-  entries.append(
-    el('p', '', 'A closed entry may be dismissed or suppressed. Verify the provider’s original record.'),
-  )
+  if (list.some((f) => f.status === 'closed'))
+    entries.append(
+      el('p', '', 'A closed entry may be dismissed or suppressed. Check the provider’s original record.'),
+    )
   box.append(entries)
 }
 function render() {
   const q = $('search').value.trim().toLowerCase()
-  const selected = report.assets.filter((r) =>
-    [r.scope, r.layer, r.coverage, r.asset].some((t) => t.toLowerCase().includes(q)),
+  const selected = filter.filter((r) =>
+    [r.scope, r.layer, r.coverage, r.asset, r.ref ?? ''].some((t) => t.toLowerCase().includes(q)),
   )
-  $('inventory').textContent = selected.length + ' assets'
+  $('inventory').textContent = label(selected.length, 'asset')
   const items = selected.slice(page * 12, page * 12 + 12)
   if (!items.includes(active)) active = items[0]
   $('assets').replaceChildren(
     ...items.map((asset) => {
       const delta = asset.change == null ? '—' : asset.change > 0 ? '+' + asset.change : String(asset.change)
+      const reason = asset.reasons?.[0]
+      const color = reason === 'critical' ? 'issue' : reason === 'high' ? 'unknown' : ''
       const b = button(
         'event matrix',
         () => {
@@ -129,14 +209,16 @@ function render() {
           if (matchMedia('(max-width:810px)').matches) $('inspector').focus()
         },
         el('span', '', asset.asset, el('small', '', asset.scope)),
+        el('span', 'reason status ' + color, reasonText[reason] ?? '—', el('small', '', asset.ref ?? '')),
         el('span', 'status ' + tones[asset.coverage], asset.coverage),
-        el('span', '', asset.open ?? '—'),
+        el('span', '', asset.coverage === 'missing' ? '—' : (asset.open ?? '—')),
         el('span', '', delta),
       )
       if (active === asset) b.setAttribute('aria-current', 'true')
       return b
     }),
   )
+  if (!items.length) $('assets').append(el('p', 'empty', 'No assets match this filter.'))
   $('pager').hidden = selected.length <= 12
   const prev = button(
       '',
@@ -193,4 +275,6 @@ $('search').oninput = () => {
   render()
 }
 $('export').onclick = () => save('coverage.json', JSON.stringify(summary(report), null, 2))
+$('brief').onclick = () => save('afterspan-review.md', triageNotes(report))
+$('restore').onclick = () => load(sample, prior, true)
 load(sample, prior, true)

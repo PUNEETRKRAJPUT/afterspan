@@ -4,7 +4,7 @@ import { limits, decode, normalize } from '../site/core/evidence.mjs'
 import { demo } from '../site/core/demo.mjs'
 import { audit, brief, notes } from '../site/core/audit.mjs'
 
-function load(path, config) {
+export function load(path, config) {
   let bytes = 0
   function read(file) {
     const s = statSync(file)

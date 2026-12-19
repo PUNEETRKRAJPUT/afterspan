@@ -31,7 +31,7 @@ Take a bounded export of orders that required fulfillment in a given time window
 
 ## What a production integration would need
 
-The [original incident lab](https://puneetrkrajput.github.io/afterspan/lab.html) replays logs and limited OTLP JSON. The following is a **proposed evidence model**. A timestamped log message alone cannot establish a committed transaction or a complete population.
+The [original incident lab](https://puneetkumar.in/afterspan/lab.html) replays logs and limited OTLP JSON. The following is a **proposed evidence model**. A timestamped log message alone cannot establish a committed transaction or a complete population.
 
 | Evidence | Minimum useful fields and checks |
 | --- | --- |

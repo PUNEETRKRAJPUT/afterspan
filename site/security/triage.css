@@ -1,0 +1,214 @@
+.headline {
+  flex-wrap: wrap;
+  gap: 18px;
+}
+#mode {
+  text-transform: none;
+}
+.downloads,
+.queue-head,
+.handoff,
+.handoff > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.downloads button,
+.handoff button {
+  font-size: 13px;
+}
+#brief,
+.queue-head a {
+  color: var(--lime);
+}
+.queue-head {
+  justify-content: space-between;
+  padding: 22px 25px;
+}
+.queue-head a {
+  font-size: 13px;
+}
+.queue-head a:hover {
+  text-decoration: underline;
+}
+.queue-head h2 {
+  font-size: 23px;
+  letter-spacing: -0.035em;
+}
+.queue-head p {
+  font-size: 14px;
+  margin-top: 4px;
+}
+#priorities {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#priorities:has(> :last-child:nth-child(4)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#priorities button {
+  outline-offset: -3px;
+}
+#priorities .stat span {
+  white-space: normal;
+  text-wrap: balance;
+}
+#priorities .stat {
+  padding: 15px 4px;
+}
+.work,
+.work > *,
+.score > * {
+  min-width: 0;
+}
+.matrix.event,
+.matrix.tablehead {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.2fr) minmax(0, 1fr) 42px 35px;
+  gap: 8px;
+}
+.matrix.event small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.matrix .reason {
+  font-weight: 540;
+}
+.matrix .reason small {
+  font-family: var(--mono);
+}
+.matrix > :nth-child(4) {
+  text-align: right;
+}
+.case-evidence {
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.case-evidence .kicker {
+  font-size: 11px;
+}
+.case-evidence h3 {
+  margin-top: 14px;
+}
+.case-evidence ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #c4cbd0;
+  font-size: 14px;
+}
+.case-evidence li + li {
+  margin-top: 6px;
+}
+.case-evidence li::marker {
+  color: var(--lime);
+}
+.handoff {
+  margin: 18px 0 25px;
+  color: var(--muted);
+  font-size: 13px;
+  justify-content: space-between;
+}
+.handoff > span,
+.entry .rowtitle {
+  flex-wrap: nowrap;
+}
+#inspector:focus-visible {
+  outline-offset: 2px;
+}
+#layers progress {
+  min-width: 0;
+}
+@media (max-width: 925px) {
+  .bar {
+    gap: 12px;
+  }
+  .bar nav {
+    gap: 14px;
+  }
+  .bar .github {
+    display: none;
+  }
+  #import {
+    margin-left: auto;
+  }
+}
+@media (max-width: 810px) {
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #assets {
+    max-height: 345px;
+    overflow-y: auto;
+  }
+  .queue-head,
+  .case-evidence {
+    padding: 16px;
+  }
+}
+@media (max-width: 660px) {
+  .bar,
+  .bar nav {
+    gap: 4px;
+  }
+  .headline h1 {
+    display: block;
+    text-wrap: balance;
+  }
+  .downloads {
+    gap: 7px;
+  }
+  .downloads button {
+    padding-inline: 10px;
+  }
+  .queue-head {
+    gap: 8px;
+  }
+  .queue-head p {
+    font-size: 13px;
+  }
+  #priorities .stat {
+    padding: 10px 1px;
+    font-size: 11px;
+    line-height: 1.3;
+    justify-content: start;
+    gap: 4px;
+  }
+  .matrix.event,
+  .matrix.tablehead {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.2fr) minmax(0, 1fr) 31px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .matrix > :last-child {
+    display: none;
+  }
+  .matrix.event small {
+    font-size: 11px;
+  }
+  #layers label {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(48px, auto);
+  }
+  .entry .rowtitle {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 400px) {
+  .matrix.event,
+  .matrix.tablehead {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 65px;
+  }
+  .matrix > :nth-child(4) {
+    display: none;
+  }
+  #priorities .stat {
+    font-size: 10px;
+  }
+  .bar nav {
+    font-size: 12px;
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .bar nav a[aria-current]::after {
+    bottom: 0;
+  }
+}
