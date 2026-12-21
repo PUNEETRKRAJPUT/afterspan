@@ -1,0 +1,7 @@
+{"time":1767277920000,"service":"checkout","level":"info","message":"Request 41 begins at serializable isolation","trace":"hold-41"}
+{"time":1767277920100,"service":"checkout","level":"info","message":"Request 42 begins at serializable isolation","trace":"hold-42"}
+{"time":1767277920200,"service":"inventory","level":"info","message":"Available tickets 1","trace":"hold-41"}
+{"time":1767277920300,"service":"inventory","level":"info","message":"Available tickets 1","trace":"hold-42"}
+{"time":1767277920500,"service":"postgres","level":"info","message":"Decrement committed for request 41","trace":"hold-41"}
+{"time":1767277920600,"service":"postgres","level":"error","message":"SQLSTATE 40001 could not serialize access due to concurrent update","trace":"hold-42"}
+{"time":1767277920700,"service":"checkout","level":"error","message":"Reservation returned HTTP 500 before charging","trace":"hold-42"}

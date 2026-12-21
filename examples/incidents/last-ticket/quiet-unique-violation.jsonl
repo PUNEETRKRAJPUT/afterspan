@@ -1,0 +1,1 @@
+{"time":1700000000000,"service":"postgres","level":"error","trace":"demo","message":"SQLSTATE 23505 duplicate key violates unique constraint"}

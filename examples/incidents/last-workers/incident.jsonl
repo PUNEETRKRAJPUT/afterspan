@@ -1,0 +1,7 @@
+{"time":1767277920000,"service":"postgres","level":"info","message":"100 connections allowed, 3 reserved, 17 already in use","trace":"pool-7"}
+{"time":1767277922000,"service":"scheduler","level":"deploy","message":"Start 10 additional workers","trace":"scale-11"}
+{"time":1767277923000,"service":"worker","level":"info","message":"Pool minimum 10 connections per worker","trace":"scale-11"}
+{"time":1767277925000,"service":"postgres","level":"warn","message":"97 client sessions open, 84 idle","trace":"pool-8"}
+{"time":1767277926000,"service":"postgres","level":"error","message":"SQLSTATE 53300 remaining connection slots are reserved","trace":"boot-9"}
+{"time":1767277927000,"service":"worker","level":"error","message":"Readiness check failed while connecting","trace":"boot-9"}
+{"time":1767277929000,"service":"worker","level":"info","message":"Query on existing session finished in 4 ms","trace":"run-6"}

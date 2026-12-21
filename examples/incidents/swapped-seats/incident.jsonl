@@ -1,0 +1,6 @@
+{"time":1767277920000,"service":"booking","level":"info","message":"Swap A4 for B9 requested","trace":"swap-82"}
+{"time":1767277920100,"service":"booking","level":"info","message":"Swap B9 for A4 requested","trace":"swap-83"}
+{"time":1767277920200,"service":"postgres","level":"info","message":"Locked A4, waiting for B9","trace":"swap-82"}
+{"time":1767277920300,"service":"postgres","level":"info","message":"Locked B9, waiting for A4","trace":"swap-83"}
+{"time":1767277921300,"service":"postgres","level":"error","message":"SQLSTATE 40P01 deadlock detected","trace":"swap-83"}
+{"time":1767277921400,"service":"booking","level":"warn","message":"Transaction rolled back","trace":"swap-83"}
