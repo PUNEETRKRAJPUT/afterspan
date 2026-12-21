@@ -16,11 +16,27 @@ Keep detect(rows) pure and bounded. Return the earliest row that establishes the
 
 ## Operations
 
-The workflow tests pull requests with read-only access. Main publishes only site/. A scheduled or manually dispatched run on main checks season.json against released.json using UTC. It reads exactly one file from the pinned Git object on drill-queue, checks SHA-256, rebuilds the index and runs the complete test suite. A successful push records the module, index and cursor atomically. The maintainer is author and GitHub Actions is committer. This is automated publication of prepared work.
+[Test and publish](.github/workflows/site.yml) runs pull request tests with read-only access. A push to `main` tests the site and deploys only `site/` to Pages. A scheduled or manually dispatched run on `main` can also publish prepared work. It uses the built-in GitHub token and records the maintainer as author and GitHub Actions as committer.
 
-The first eligible UTC date is 19 December 2026. There are 45 modules. At 04:17 and 12:17 UTC GitHub checks for the next item. A second run on the same day can republish without advancing twice. Missed days extend the season, up to 28 February 2027. No further releases occur once exhausted or expired. Disable the schedule after completion. Runs use the built-in token and the Pages Actions source. Keep drill-queue available until the end of the season.
+The season starts on 19 December 2026. Each UTC day can unlock one of 45 drills. A missed day moves later drills forward, up to 28 February 2027. Publication stops when the queue runs out or the season ends. Remove the cron entries after the season to stop idle runs.
 
-- **Pause** by disabling Test and publish in Actions. A manual run during the season is a real release if one is due. A main push only tests and deploys.
-- **Failed test or concurrent push** leaves the remote cursor unchanged. Fix the cause, rerun from the current main and inspect the diff. Never force a push. To correct a queued module, commit a reviewed replacement on drill-queue and update the manifest commit and affected checksums via a PR.
-- **Pages failure after a push** leaves the new cursor in Git. Retry the deployment or dispatch the same day to publish without another commit.
-- **Rollback** by pausing and reverting the faulty commit on main, then fixing the affected queue entry and testing before resuming. If later releases depend on it, use a forward fix preserving the cursor. Verify the deployed drill list and a sample import.
+Keep both public branches available. [season.json](season.json) pins the drill modules on `drill-queue`. [practice.json](practice.json) pins synthetic cases on `practice-queue` starting with drill 4. The publisher verifies SHA-256 checksums before using either source. The generated registry and [released.json](released.json) track which drills are live.
+
+### Publication windows
+
+From drill 4, each exercise has five to ten changes. The first batch includes a log that stops before the decision, a matching example, a near miss, a troubleshooting guide and the detector with its drill, registry and release position. More complex examples get up to five additional regression cases. Each case runs against every published detector. Every batch runs the full suite before a single fast-forward push.
+
+| UTC day of month | First batch | Retry | More cases | Finish cases | Retry and refresh Pages |
+| --- | --- | --- | --- | --- | --- |
+| Odd | 00:37 | 04:17 | 07:37 | 10:43 | 12:17 |
+| Even | 02:23 | 04:17 | 08:23 | 10:43 | 12:17 |
+
+[GitHub can delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). The publisher uses the actual start time and skips existing examples. If afternoon runs are missed, the next release groups pending cases from the previous drill into one recovery commit. The last release includes all remaining cases immediately.
+
+### Recovery
+
+- **Pause** by disabling Test and publish in Actions. A manual run is a real publication if a drill or examples are due.
+- **Failed tests or a rejected push** leave the remote batch unpublished. Fix the cause and rerun from current `main`. Never force a push. For a queue correction, review the new data and update the pinned revision and affected checksums together.
+- **Pages failure after a push** leaves the new position in Git. Retry the deployment or dispatch the workflow the same UTC day. Any pending cases can still ship.
+- **Rollback** by pausing and reviewing the full batch, including the examples. Prefer a forward fix that preserves the release position when later drills depend on it. Verify the deployed drill list and a sample import before resuming.
+- **Rehearsal** requires a disposable full clone with both pinned objects available. Remove the remote, configure a local test identity and call `publish(date)` from `scripts/publish.mjs` with a UTC Date. It creates real local commits. Run `npm test` and inspect the log in that clone.

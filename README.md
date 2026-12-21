@@ -144,7 +144,6 @@ The [OTLP JSON](https://opentelemetry.io/docs/specs/otlp/) subset reads resource
 
 [What shipped and why](docs/release-plan.md) explains the incident research, design decisions and evaluation plan. Every daily release also unlocks a [searchable runbook](https://puneetkumar.in/afterspan/runbooks/) with a recovery check and a downloadable handoff.
 
-
-[Contributing and release recovery](CONTRIBUTING.md) covers the shared parser, detector tests and the prepared 45-drill season. New drills appear on main in tested daily batches of one. The public [drill-queue branch](https://github.com/PUNEETRKRAJPUT/afterspan/tree/drill-queue) holds the work prepared in advance.
+GitHub Actions publishes one incident per release day from the [45-drill queue](https://github.com/PUNEETRKRAJPUT/afterspan/tree/drill-queue). The [practice queue](https://github.com/PUNEETRKRAJPUT/afterspan/tree/practice-queue) adds examples that should trigger each detector and similar cases that should stay quiet. See [contributing and release recovery](CONTRIBUTING.md) for the test and publication schedule.
 
 Created by [Puneet Kumar](https://puneetkumar.in/). The workflow draws inspiration from [Reckon](https://github.com/piyush-gambhir/reckon) and the scenario approach in [Telephony Voice Simulator](https://github.com/piyush-gambhir/telephony-voice-simulator). Original code under [MIT](LICENSE). Inter and IBM Plex Mono retain their [font licenses](site/fonts).
