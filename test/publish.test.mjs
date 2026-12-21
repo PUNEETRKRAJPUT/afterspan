@@ -98,3 +98,28 @@ test('the example pin identifies a separate immutable data source', () => {
   assert.equal(pin.first, 4)
   assert.notEqual(pin.source, JSON.parse(readFileSync('season.json')).source)
 })
+
+// Check the actual UTC windows for every release date, including month boundaries.
+test('the production calendar covers each phase and a Pages repair on all eligible dates', () => {
+  const workflow = readFileSync('.github/workflows/site.yml', 'utf8')
+  const times = Array.from(workflow.matchAll(/- cron: '([^']+)'/g), (m) => m[1].split(' '))
+  const includes = (expr, n) =>
+    expr === '*' ||
+    expr.split(',').some((part) => {
+      const [span, step = '1'] = part.split('/')
+      const [from, to = from] = span.split('-').map(Number)
+      return n >= from && n <= to && (n - from) % Number(step) === 0
+    })
+  const { start, end } = JSON.parse(readFileSync('season.json'))
+  for (let ms = Date.parse(start); ms <= Date.parse(end); ms += 86400000) {
+    const date = new Date(ms)
+    const odd = date.getUTCDate() % 2
+    const minutes = times
+      .filter(
+        ([, , day, month]) => includes(day, date.getUTCDate()) && includes(month, date.getUTCMonth() + 1),
+      )
+      .flatMap(([minute, hours]) => hours.split(',').map((h) => Number(h) * 60 + Number(minute)))
+      .sort((a, b) => a - b)
+    assert.deepEqual(minutes, [odd ? 37 : 143, 257, odd ? 457 : 503, 643, 737], date.toISOString())
+  }
+})

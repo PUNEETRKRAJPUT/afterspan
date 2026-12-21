@@ -75,7 +75,7 @@ export async function publish(now = new Date()) {
     pin = read('practice.json')
   const entry = nextDay(plan, state, day)
   const sameDay = day === state.last && day >= plan.start && day <= plan.end
-  const idle = { commits: 0, changed: 'no', publish: sameDay ? 'yes' : 'no' }
+  const idle = { commits: 0, changed: 'no', publish: sameDay && now.getUTCHours() >= 12 ? 'yes' : 'no' }
   if (!entry && (!sameDay || state.count < pin.first)) return idle
   if (!Number.isInteger(pin.first) || pin.first < 1 || state.count + 1 < pin.first)
     throw Error('Check the exercise queue start')
@@ -114,7 +114,7 @@ export async function publish(now = new Date()) {
   clean()
   const commits = Number(git('rev-list', '--count', base + '..HEAD'))
   if (commits > 10 || (entry && commits < 5)) throw Error('Unexpected release size')
-  return { ...idle, commits, changed: commits ? 'yes' : 'no', publish: 'yes' }
+  return { commits, changed: commits ? 'yes' : 'no', publish: entry ? 'yes' : idle.publish }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

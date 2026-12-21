@@ -5,9 +5,16 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    # 09:47 and 17:47 India time. The second run also repairs a missed deploy.
+    # UTC. Alternate the first and middle windows by calendar date.
+    - cron: '37 0,7 19-31/2 12 *'
+    - cron: '23 2,8 20-30/2 12 *'
+    - cron: '37 0,7 1-31/2 1,2 *'
+    - cron: '23 2,8 2-30/2 1,2 *'
+    # Retry the first batch, finish outstanding examples, then repair Pages.
     - cron: '17 4,12 19-31 12 *'
     - cron: '17 4,12 * 1,2 *'
+    - cron: '43 10 19-31 12 *'
+    - cron: '43 10 * 1,2 *'
 
 permissions:
   contents: read
@@ -42,25 +49,22 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Stage at most one verified drill per UTC day
+      - name: Prepare the next verified incident and due examples locally
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         id: queue
-        run: node scripts/advance.mjs
-      - name: Run all detector, import and privacy checks
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/publish.mjs
+      - name: Verify the exact tree before publication
         run: |
           node scripts/index.mjs
           npm test
-      - name: Release prepared code on behalf of the maintainer
+          git diff --exit-code HEAD
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Publish the tested batch in one fast-forward push
         if: steps.queue.outputs.changed == 'yes'
-        env:
-          FILE: ${{ steps.queue.outputs.file }}
-          DRILL: ${{ steps.queue.outputs.name }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "$FILE" site/drills.mjs released.json
-          git commit --author="Puneet Kumar <128739405+PUNEETRKRAJPUT@users.noreply.github.com>" -m "Release drill and detector for ${DRILL%.mjs}" -m "Scheduled publication from the prepared drill-queue branch. Tested and committed by GitHub Actions."
-          git push origin HEAD:main
+        run: git push origin HEAD:main
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name != 'schedule' || steps.queue.outputs.publish == 'yes'
         with:

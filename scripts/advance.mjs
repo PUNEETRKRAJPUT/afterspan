@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync, appendFileSync, existsSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'))
 export function nextDay(plan, state, day) {
   if (!Number.isInteger(state.count) || state.count < 0 || state.count > plan.items.length)
@@ -26,11 +25,4 @@ export function advance(day) {
   execFileSync(process.execPath, ['scripts/index.mjs'])
   writeFileSync('released.json', JSON.stringify({ count: state.count + 1, last: day }, null, 2) + '\n')
   return { changed: 'yes', publish: 'yes', file, name: entry.name }
-}
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const result = advance(new Date().toISOString().slice(0, 10))
-  console.log(result)
-  if (process.env.GITHUB_OUTPUT)
-    for (const [key, v] of Object.entries(result))
-      appendFileSync(process.env.GITHUB_OUTPUT, key + '=' + v + '\n')
 }
