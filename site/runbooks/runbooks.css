@@ -27,12 +27,14 @@ aside {
   color: var(--muted);
 }
 #latest,
-#practice {
+#practice,
+#examples {
   padding-block: 10px;
   color: var(--lime);
 }
 #latest:hover,
 #practice:hover,
+#examples:hover,
 summary:hover {
   text-decoration: underline;
   text-underline-offset: 3px;

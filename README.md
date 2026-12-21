@@ -86,6 +86,17 @@ Each drill pairs fictional events with a JavaScript detector. Open local logs in
 
 [![Checkout drill paused at a database pressure decision](examples/replay.png)](https://puneetkumar.in/afterspan/?drill=cold-start#studio)
 
+### Test a detector on its own
+
+Each [published incident](examples/incidents/) includes the log before the decision, a troubleshooting guide, a matching example and a similar case that should stay quiet. Open **Test logs on GitHub** in a [runbook](https://puneetkumar.in/afterspan/runbooks/) to find the files. For example, compare a database deadlock with a lock timeout.
+
+```sh
+node cli.mjs --json examples/incidents/swapped-seats/match-deadlock-victim.jsonl
+node cli.mjs --json examples/incidents/swapped-seats/quiet-lock-timeout.jsonl
+```
+
+The first report identifies `swapped-seats`. The second has an empty `signals` array. Each case runs against every published detector in CI. Keep the files separate so one example cannot influence the other.
+
 ### Lab commands
 
 Use Node.js 22 or later. The browser app and CLI have no runtime packages, accounts or API keys.

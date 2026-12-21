@@ -34,6 +34,7 @@ export function buildLibrary(modules = drills) {
         marker,
         verify: checks[id],
         href: '?drill=' + id,
+        examples: 'https://github.com/PUNEETRKRAJPUT/afterspan/tree/main/examples/incidents/' + id,
         practice: '../lab.html?drill=' + id + '#studio',
         keywords: [
           id,

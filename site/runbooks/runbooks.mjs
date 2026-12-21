@@ -23,6 +23,7 @@ function display(item) {
   evidence('first', item.first)
   evidence('marker', item.marker)
   $('practice').href = item.practice
+  $('examples').href = item.examples
   $('download').onclick = () => save('afterspan-' + item.id + '.md', markdown(item, location.href))
   for (const link of $('results').children) {
     if (link.dataset.id === item.id) link.setAttribute('aria-current', 'true')

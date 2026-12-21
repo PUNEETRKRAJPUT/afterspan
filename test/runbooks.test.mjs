@@ -73,6 +73,7 @@ test('handoff distinguishes the simulated evidence, action items and human verif
     }
     assert.equal(md.match(/^- \[ \]/gm).length, 2)
     assert.ok(md.includes('## On-call handoff'))
+    assert.equal(item.examples, 'https://github.com/PUNEETRKRAJPUT/afterspan/tree/main/examples/incidents/' + item.id)
     assert.equal(item.href, '?drill=' + item.id)
     assert.equal(item.practice, '../lab.html?drill=' + item.id + '#studio')
     assert.ok(md.includes(page + item.href))
