@@ -1,0 +1,2660 @@
+{
+  "shrinking-volume": {
+    "distinction": "A stalled archive can also fill the WAL directory. Compare archive progress with the slot’s restart position over time. A stuck slot position and rising retained bytes while archiving continues point to the reader.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "binary-boundary",
+        "description": "An inactive slot holds exactly 1 GiB",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Replication slot ledger inactive retained WAL 1024 MiB",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "one-mib-short",
+        "description": "The retained amount is just below the threshold",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Replication slot ledger inactive retained WAL 1023 MiB",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "fractional-gib",
+        "description": "A disconnected reader holds more than a gibibyte",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Replication slot audit active=false retained WAL=1.125 GiB",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "fractional-below-limit",
+        "description": "A fractional GiB value must stay below the cutoff",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Replication slot audit active=false retained WAL=0.999 GiB",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "active-reader",
+        "description": "A connected reader has a backlog but remains active",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Replication slot mirror active=true retained WAL 3100 MiB",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "different-slots",
+        "description": "The inactive reader and the large backlog belong to different slots",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Replication slot search inactive retained WAL 35 MiB",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Replication slot export active=true retained WAL 8 GiB",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "unrelated-bytes",
+        "description": "Free disk space alone gives no measure of retained WAL",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Replication slot metrics inactive disk free 6 GiB",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "frozen-menu": {
+    "distinction": "A slow query plan and a blocked query can both miss a request deadline. Compare execution time with time spent waiting on the relation. Follow the waiting schema change back to its blocker before blaming the lookup plan.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "lock-manager-wait",
+        "description": "The lock manager reports a queued schema change",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Backend 81 still waiting for AccessExclusiveLock on relation 9042 after 2000 ms",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "read-lock",
+        "description": "A reader waits for a different lock mode",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Backend 29 still waiting for AccessShareLock on relation 9042",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "sql-lock-mode",
+        "description": "A migration reports the SQL spelling of the exclusive mode",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Migration 97 waiting to acquire ACCESS EXCLUSIVE LOCK on inventory",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "grant-observed",
+        "description": "An exclusive lock was granted without a recorded wait",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Backend 81 acquired AccessExclusiveLock on relation 9042",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "paired-coupons": {
+    "distinction": "A stale cluster routing table can interrupt a promotion even when both keys share a slot. Compare the two computed slot numbers and the reply code. A MOVED response identifies a different owner for a slot.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "script-inputs",
+        "description": "The server rejects the script’s key combination",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "EVALSHA failed CROSSSLOT Keys in request don't hash to the same slot",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "slot-moved",
+        "description": "A single slot has a new owner",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "MOVED 7421 cache-b.example.invalid:6379",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "hash-tag-check",
+        "description": "The client reports successful key colocation",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "CROSSSLOT preflight passed for basket and discount at slot 7421",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "missing-drafts": {
+    "distinction": "A container memory incident can also interrupt saves. Check whether the same Redis process kept serving reads while returning a command rejection. A restart and dropped connections point to a different failure boundary.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "quoted-policy",
+        "description": "A write is refused at the server memory ceiling",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "SET draft-19 failed OOM command not allowed when used memory > 'maxmemory'.",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "pressure-only",
+        "description": "The memory gauge is high but no command was refused",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Redis used memory 1000 MiB maxmemory 1024 MiB",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "client-allocation",
+        "description": "The editor ran out of local buffer space",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Editor OOM allocating preview buffer before SET",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "stuck-score": {
+    "distinction": "A stale projection can leave an old score on screen even after a successful write. Check the writer’s reply and compare the stored revision on the primary with the revision served by the read path.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "replica-refusal",
+        "description": "The connected server rejects an increment on a replica",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "INCR scores READONLY cannot write against a read-only replica",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "read-mode-enabled",
+        "description": "A reader enables replica reads without attempting a write",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "READONLY accepted for replica read pool",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "legacy-role-name",
+        "description": "An older client exposes the historical server role name",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "READONLY You can't write against a read only slave.",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "role-permission",
+        "description": "The authenticated user lacks permission to update the score",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "NOPERM user cannot run INCR on the scoreboard",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "vanishing-sizes": {
+    "distinction": "An expired size key and a key overwritten with a different data type can both remove catalog filters. Compare the returned value with the key type at read time. An absent field returns an empty result while a mismatched structure produces a command error.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "hash-read-on-string",
+        "description": "A hash lookup targets a key that now stores a string",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "HGET product-27 sizes failed WRONGTYPE Operation against a key holding the wrong kind of value",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "absent-field",
+        "description": "A valid hash lookup returns no sizes field",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "HGET product-28 sizes returned nil",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "missing-parcel": {
+    "distinction": "A broker batch limit can reject a parcel after transmission. Compare the producer’s serialized size and outgoing request count with broker acknowledgements. A local size rejection leaves no matching request at the broker.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "serialized-size",
+        "description": "The producer ties its exception to the configured request cap",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "RecordTooLargeException record bytes 2250000 exceed max.request.size 2097152",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "broker-limit",
+        "description": "Only the topic message size limit is named",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "RecordTooLargeException broker rejected batch larger than max.message.bytes",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "producer-setting",
+        "description": "Startup reports the configured cap without a failed send",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Producer settings max.request.size=4194304",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "unlinked-context",
+        "description": "A size setting and an unclassified rejection occur on different rows",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Producer startup max.request.size=2097152",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "RecordTooLargeException sending batch to broker",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "setting-first",
+        "description": "The producer setting appears before the exception in a structured summary",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "limit=max.request.size bytes=2097152 result=RecordTooLargeException",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "looping-captions": {
+    "distinction": "A broker outage can also force reassignment during a batch. Check heartbeat responses alongside the time between poll calls. Healthy heartbeats during an overlong rendering step support a poll deadline failure.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "configured-poll-limit",
+        "description": "The worker reports that its configured poll interval was exceeded",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Renderer group captions max.poll.interval.ms was exceeded during encoding",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "heartbeat-timeout",
+        "description": "The session expired after missed heartbeats",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Session timeout expired while waiting for a heartbeat response",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "client-elapsed-time",
+        "description": "The client records the elapsed time past its poll budget",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Maximum poll interval of 45000 ms exceeded by 8100 ms",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "commit-race",
+        "description": "The offset commit failed during a routine reassignment",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "CommitFailedException after new member joined the consumer group",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "double-points": {
+    "distinction": "A duplicate log record can look like two awards. Compare distinct ledger entry IDs within one service and one event. Two traces can describe the same committed entry.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "distinct-entries",
+        "description": "One event produces two ledger entries in the same service",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Points credited event_id=course.87 entry_id=award-41",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Points credited event_id=course.87 entry_id=award-42",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "same-receipt",
+        "description": "Two observations refer to the same award",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Points credited event_id=course.87 entry_id=award-41",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Points credited event_id=course.87 entry_id=award-41",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "independent-ledgers",
+        "description": "Two services use separate receipt namespaces",
+        "rows": [
+          {
+            "service": "badges",
+            "message": "Points credited event_id=e721 entry_id=b10",
+            "level": "warn"
+          },
+          {
+            "service": "loyalty",
+            "message": "Points credited event_id=e721 entry_id=r08",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "interleaved-awards",
+        "description": "An unrelated award separates two receipts for the original event",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Points credited event_id=a_11 entry_id=one",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Points credited event_id=a_12 entry_id=two",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Points credited event_id=a_11 entry_id=three",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "separate-lessons",
+        "description": "Consecutive lessons earn distinct awards",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Points credited event_id=lesson-2 entry_id=r20",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Points credited event_id=lesson-3 entry_id=r21",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "uncommitted-retry",
+        "description": "A retry request lacks a second ledger receipt",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Points credited event_id=reward-58 entry_id=a8",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Points requested event_id=reward-58 attempt=2",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "receipt-after-repeated-observation",
+        "description": "A repeated log entry precedes the first distinct additional award",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Points credited event_id=task-9 entry_id=L17 attempt=1",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Points credited event_id=task-9 entry_id=L17 attempt=2",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Points credited event_id=task-9 entry_id=L18 attempt=3",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "locked-inbox": {
+    "distinction": "A bad schema rollout can reject many different messages at once. Group validation errors by service and message ID, then check whether another group keeps advancing. A repeatedly rejected message only explains the stalled group if it is at the head of that group.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "third-failure",
+        "description": "The third validation failure reaches the review threshold",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Schema validation failed message_id=signup-73 attempt=1",
+            "level": "error"
+          },
+          {
+            "service": "sample",
+            "message": "Schema validation failed message_id=signup-73 attempt=2",
+            "level": "error"
+          },
+          {
+            "service": "sample",
+            "message": "Schema validation failed message_id=signup-73 attempt=3",
+            "level": "error"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "two-rejections",
+        "description": "Two attempts fall below the threshold",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Schema validation failed message_id=invoice-98 attempt=1",
+            "level": "error"
+          },
+          {
+            "service": "sample",
+            "message": "Schema validation failed message_id=invoice-98 attempt=2",
+            "level": "error"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "spread-across-services",
+        "description": "A repeated message ID spans two independent handlers",
+        "rows": [
+          {
+            "service": "mailer",
+            "message": "Schema validation failed message_id=send-18 attempt=1",
+            "level": "error"
+          },
+          {
+            "service": "billing",
+            "message": "Schema validation failed message_id=send-18 attempt=1",
+            "level": "error"
+          },
+          {
+            "service": "mailer",
+            "message": "Schema validation failed message_id=send-18 attempt=2",
+            "level": "error"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "rollout-failures",
+        "description": "Each failed record has a distinct message ID",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Schema validation failed message_id=event-76",
+            "level": "error"
+          },
+          {
+            "service": "sample",
+            "message": "Schema validation failed message_id=event-77",
+            "level": "error"
+          },
+          {
+            "service": "sample",
+            "message": "Schema validation failed message_id=event-78",
+            "level": "error"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "interleaved-groups",
+        "description": "Repeated validation failures persist across unrelated message errors",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Schema validation failed field=locale message_id=welcome.4",
+            "level": "error"
+          },
+          {
+            "service": "sample",
+            "message": "Schema validation failed field=locale message_id=welcome.5",
+            "level": "error"
+          },
+          {
+            "service": "sample",
+            "message": "Schema validation failed field=locale message_id=welcome.4",
+            "level": "error"
+          },
+          {
+            "service": "sample",
+            "message": "Schema validation failed field=locale message_id=welcome.4",
+            "level": "error"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "mixed-failure-causes",
+        "description": "A transport error does not count as a third validation failure",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Schema validation failed message_id=ship-14 attempt=1",
+            "level": "error"
+          },
+          {
+            "service": "sample",
+            "message": "Connection reset message_id=ship-14 attempt=2",
+            "level": "error"
+          },
+          {
+            "service": "sample",
+            "message": "Schema validation failed message_id=ship-14 attempt=3",
+            "level": "error"
+          }
+        ]
+      }
+    ]
+  },
+  "overlapping-exports": {
+    "distinction": "Two independent submissions can launch the same export. Compare original message IDs and delivery attempts with rendering start and finish times. A second delivery of the same message while its first worker is still rendering suggests an expired lease.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "queue-window-closed",
+        "description": "The queue reports lease expiry during a running job",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "SQS visibility timeout has expired while rendering export 419",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "renewal-completed",
+        "description": "The worker extends visibility before the original deadline",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Job 419 visibility timeout extended by 45 seconds",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "unrelated-timer",
+        "description": "An interface visibility timer expires outside the queue",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Preview visibility timeout expired for thumbnail 23",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "silent-warehouse": {
+    "distinction": "A slow warehouse consumer can create the same missing tasks after publication. Compare the age of unsent outbox rows with the destination’s consumed offset. A growing outbox alongside current consumer offsets points upstream of the broker.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "first-millisecond-over",
+        "description": "One pending event is just beyond the one-minute window",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Outbox pending=1 oldest_age_s=60.001",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "exactly-one-minute",
+        "description": "The age equals the threshold even with a large backlog",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Outbox pending=900 oldest_age_s=60",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "drained-backlog",
+        "description": "The old age gauge remains after the final row was published",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Outbox pending=0 oldest_age_s=420",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "age-first",
+        "description": "A relay reports an overdue batch with the age field first",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Warehouse outbox oldest_age_s=75.25 pending=31",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "consumer-lag",
+        "description": "The same metric names identify the consumer queue",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Consumer pending=15 oldest_age_s=92",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "different-snapshots",
+        "description": "No single measurement establishes an overdue pending event",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Outbox pending=21 oldest_age_s=5",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Outbox pending=0 oldest_age_s=91",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "ambiguous-units",
+        "description": "Milliseconds in a mislabeled age field cannot establish age in seconds",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Outbox pending=3 oldest_age_s=810ms",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "after-the-move": {
+    "distinction": "A resolver timeout and a negative answer can both prevent a connection. Check whether the resolver supplied a response code for the exact queried name. A cached negative answer can outlive a corrected record.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "negative-answer",
+        "description": "An address lookup returns a negative response",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Query rates.example.invalid IN AAAA returned NXDOMAIN ttl=45",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "zero-counter",
+        "description": "A resolver summary reports zero negative answers",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "DNS queries=814 NXDOMAIN=0 cached=731",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "unavailable-resolver",
+        "description": "The request timed out without a DNS response",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "DNS lookup rates.example.invalid timed out after 2 seconds",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "resolver-status",
+        "description": "The status field records a nonexistent name",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Resolver response rcode=NXDOMAIN duration_ms=2",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "empty-record-set",
+        "description": "The name exists but the requested record type has no answer",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Query rates.example.invalid IN AAAA status=NOERROR answers=0",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "new-front-door": {
+    "distinction": "A certificate can fail validation because of an expired chain or a missing host name. Compare the validity interval and alternative names on the certificate served for the failing alias. An alias can fail the name check while the original host still works.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "missing-alias",
+        "description": "The client cannot find the requested alias on the certificate",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "TLS no alternative certificate subject name matches checkout.example.invalid",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "untrusted-issuer",
+        "description": "The client rejects an unknown issuer during chain verification",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "TLS certificate verification failed unable to get local issuer certificate",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "client-verification",
+        "description": "Host verification fails during the handshake",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Checkout client certificate hostname mismatch for checkout.example.invalid",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "one-late-kiosk": {
+    "distinction": "A kiosk with the wrong time can reject a valid chain. Compare the same certificate serial and intermediate chain on both kiosks, then check each clock against the validity window.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "expired-intermediate",
+        "description": "The validator names an expired intermediate certificate",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Chain validation failed at depth 1 because the certificate has expired",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "ambiguous-window",
+        "description": "The client leaves both ends of the validity window in doubt",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "TLS certificate expired or is not yet valid",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "client-expiry-code",
+        "description": "A client reports expiry after losing time synchronization",
+        "rows": [
+          {
+            "service": "clock",
+            "message": "Clock sync skipped on wake",
+            "level": "warn"
+          },
+          {
+            "service": "validator",
+            "message": "Gate B refused the pass with ERR_CERT_EXPIRED",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "expired-ticket",
+        "description": "The ticket expired after the certificate check succeeded",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Certificate verified for gate B",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Ticket expired before entry",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "short-lived-links": {
+    "distinction": "An address removed during a network change can cause the same local connect error as exhausted source ports. Confirm the requested source address is still assigned and compare occupied ports for this destination with the local range.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "tcp-dial",
+        "description": "The TCP dialer cannot assign the requested source address",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "dial tcp payout-worker cannot assign requested address",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "listener-bind",
+        "description": "A server fails to bind its listening address",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "listen failed on startup with EADDRNOTAVAIL",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "pool-churn",
+        "description": "Local allocation fails after the worker opens a fresh socket per request",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Connection pool reuse fell to zero",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Outbound connect failed with EADDRNOTAVAIL",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "peer-refused",
+        "description": "The destination refuses a connection",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "connect to gateway failed with ECONNREFUSED",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "separate-sockets",
+        "description": "The listener error belongs to a different socket from the outbound call",
+        "rows": [
+          {
+            "service": "client",
+            "message": "Outbound connect succeeded",
+            "level": "warn"
+          },
+          {
+            "service": "listener",
+            "message": "Bind failed with EADDRNOTAVAIL",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "silent-charts": {
+    "distinction": "A collector dropping packets under load can leave similar holes in the chart. Check whether the sender rejected the datagram before transmission and whether smaller samples crossed the same route.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "oversized-sendto",
+        "description": "The send call rejects a large packet locally",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "sendto returned EMSGSIZE for batch 42",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "receiver-overflow",
+        "description": "The collector reports dropped packets at its receive queue",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "UDP receive queue full with 12 packets dropped",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "datagram-text",
+        "description": "The sender describes the size error in words",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Small counter delivered",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Datagram write failed with message too long",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "text-limit",
+        "description": "A label formatter rejected text before the network stage",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Format error on label 6, message too long",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "cut-short": {
+    "distinction": "A forced shutdown at the end of a grace period can also produce exit code 137. Compare the termination reason with the memory peak and check whether a shutdown request preceded the exit.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "last-termination",
+        "description": "The runtime records a memory kill despite free space on the node",
+        "rows": [
+          {
+            "service": "node",
+            "message": "Free memory 7 GiB",
+            "level": "warn"
+          },
+          {
+            "service": "runtime",
+            "message": "Last termination reason OOMKilled",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "shutdown-signal",
+        "description": "A forced stop gives only the exit code",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Shutdown grace period expired",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Exit code 137 after SIGKILL",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "runtime-flag",
+        "description": "The runtime explicitly sets its memory kill flag",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Inspect worker state OOMKilled=true",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "false-flag",
+        "description": "The runtime explicitly clears the memory kill flag",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Container exit code 137 OOMKilled=false",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "zero-counter",
+        "description": "The exported memory kill counter is zero",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Last termination metrics OOMKilled 0",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "only-on-green": {
+    "distinction": "A missing script interpreter can prevent startup on a single image variant. Compare the entry point format with the node architecture and verify the interpreter path inside that exact image.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "kernel-return",
+        "description": "The kernel rejects the file at process creation",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Starting thumbnail worker on arm64",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "execve returned ENOEXEC for thumbnail",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "missing-interpreter",
+        "description": "The script names an interpreter absent from the image",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Start script failed with ENOENT while opening its interpreter",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "entrypoint-message",
+        "description": "The launcher reports a format error for its entry point",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Unable to start worker due to exec format error",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "last-song": {
+    "distinction": "A system-wide file table shortage can also interrupt unrelated file opens. Check whether failures stay within one importer and compare its open handles with its own soft limit.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "socket-allocation",
+        "description": "The process runs out of descriptors while creating a socket",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Importer has 512 open descriptors",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "socket failed with EMFILE",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "system-file-table",
+        "description": "The host reports exhaustion of the system file table",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "File open returned ENFILE, too many open files in system",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "file-open-error",
+        "description": "The reader includes the operating system error number",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Opening track failed with too many open files (os error 24)",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "descriptor-warning",
+        "description": "The importer approaches its limit without a failed open",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Open descriptors 1010 of 1024",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Metadata reader closed 16 streams",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "running-but-empty": {
+    "distinction": "A service selector can exclude a healthy revision even when its readiness route works. Compare the probe response on that pod with the labels used by the service selector.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "http-version",
+        "description": "The probe reaches a server that cannot find its route",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Readiness probe failed with HTTP/1.1 404 for /health",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "liveness-route",
+        "description": "The missing route belongs to the liveness probe",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Liveness probe failed with HTTP 404 on /live",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "probe-status-code",
+        "description": "The probe log records the response code without the HTTP version",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Readiness probe failed on port 8090 with status code 404",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "status-first",
+        "description": "A gateway logs the missing route before naming the probe",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "status=404 path=/ready readiness probe failed",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "warming-up",
+        "description": "The readiness route exists but is temporarily unavailable",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Readiness probe failed with HTTP 503 during index warmup",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "unrelated-lookup",
+        "description": "The missing product and the probe timeout belong to different requests",
+        "rows": [
+          {
+            "service": "kubelet",
+            "message": "Readiness probe failed with a timeout",
+            "level": "warn"
+          },
+          {
+            "service": "catalog",
+            "message": "Product lookup returned HTTP 404",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "long-pause": {
+    "distinction": "A slow output writer can stall an export while heap usage stays low. Compare the heap remaining after full collections with the number of completed pages the renderer retains.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "collection-limit",
+        "description": "The JVM explicitly reports the collection overhead limit",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Full collection reclaimed 1 MiB of 768 MiB",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "java.lang.OutOfMemoryError GC overhead limit exceeded",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "heap-space",
+        "description": "A heap allocation failed without a collection overhead diagnosis",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "java.lang.OutOfMemoryError Java heap space",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "sixteenth-call": {
+    "distinction": "An exhausted regional concurrency pool can also cause a throttled invocation. Compare the reported limit with the reserved slots on this function and the spare capacity in the region.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "reservation-full",
+        "description": "The provider identifies the exhausted function reservation",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Throttled invoice render with ReservedFunctionConcurrentInvocationLimitExceeded",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "account-limit",
+        "description": "The invocation hits the shared account limit instead",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Lambda Invoke returned 429 ConcurrentInvocationLimitExceeded",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "unclassified-throttle",
+        "description": "An HTTP throttle alone leaves the limiting quota unknown",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Invoice endpoint returned HTTP 429",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "drain-on-hold": {
+    "distinction": "A slow shutdown can stall a drain after eviction was accepted. Check the eviction response and the disruption allowance before inspecting how long the process takes to exit.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "eviction-denied",
+        "description": "A controller rejects eviction under the named budget",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Eviction denied by PodDisruptionBudget search-replicas",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "drain-accepted",
+        "description": "The budget permits the voluntary disruption",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "PDB allows one disruption",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Eviction accepted for search-2",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "budget-abbreviation",
+        "description": "The drain tool abbreviates the budget name",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "PDB blocked eviction of search-4",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "minimum-breach",
+        "description": "The client reports the budget violation during a drain",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Evicting search-2 violates the pod disruption budget",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "access-denial",
+        "description": "A permission check rejects the eviction without evaluating a budget",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Eviction denied by access policy",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "budget-edit",
+        "description": "A denied configuration change leaves eviction status unknown",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Update to PodDisruptionBudget denied by admission policy",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "no-room-east": {
+    "distinction": "An instance type shortage can also prevent a single zone from scaling. Compare the provider error with available subnet addresses and the number of new network interfaces needed.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "address-allocation",
+        "description": "The cloud provider rejects an interface request for lack of addresses",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "CreateNetworkInterface returned InsufficientFreeAddressesInSubnet",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "compute-capacity",
+        "description": "The provider reports a capacity shortage for the instance type",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "RunInstances failed with InsufficientInstanceCapacity",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "clean-machine": {
+    "distinction": "A registry outage can also stop a clean install before compilation. Check whether npm identified incompatible manifest entries or failed while fetching a package, then compare the workspace lockfile with the exact checkout.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "workspace-lock",
+        "description": "The clean installer identifies an inconsistent workspace lockfile",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "npm ci stopped because workspace package.json and package-lock.json are out of sync",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "registry-timeout",
+        "description": "Both files are present but the package download times out",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "npm ci read package.json and package-lock.json before registry timeout",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "shrinkwrap",
+        "description": "The clean installer compares the manifest with a shrinkwrap file",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "npm ci failed because package.json does not match npm-shrinkwrap.json",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "sync-required",
+        "description": "The installer explains its synchronization requirement",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "npm ci can only install when package-lock.json and package.json are synchronized",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "different-manager",
+        "description": "Another package manager reports a mismatch",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "pnpm install failed because package.json and package-lock.json are out of sync",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "no-manifest",
+        "description": "A missing lock entry alone leaves the manifest comparison unclear",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "npm ci stopped because package-lock.json is out of sync with the cached tree",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "disjoint-workspaces",
+        "description": "A clean install and a mismatch report concern different workspaces",
+        "rows": [
+          {
+            "service": "editor",
+            "message": "npm ci finished successfully",
+            "level": "warn"
+          },
+          {
+            "service": "api",
+            "message": "package.json and package-lock.json are not in sync",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "one-missing-build": {
+    "distinction": "A missing archive can mean a matrix job skipped its upload. Compare the upload responses and the resolved artifact names for both platforms within the same workflow run.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "second-platform",
+        "description": "A second platform tries to publish the existing archive name",
+        "rows": [
+          {
+            "service": "linux",
+            "message": "Uploaded artifact cli",
+            "level": "warn"
+          },
+          {
+            "service": "macos",
+            "message": "409 an artifact with the same name already exists for this run",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "archive-missing",
+        "description": "The upload step found no local output to publish",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "No files matched the artifact path",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "conflict-message",
+        "description": "The upload service describes the name conflict without a numeric status",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Upload conflict because an artifact with this name already exists",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "release-tag",
+        "description": "The conflict concerns an existing release tag",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "HTTP 409 Conflict while creating a release tag",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "feed-format": {
+    "distinction": "A valid JSON request can still fail schema checks after parsing. Compare the declared media type and encoding with the request bytes, then check whether the server reached field validation.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "status-line",
+        "description": "A partner gateway reports only the protocol and status",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "POST /stock content-type=text/plain",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "HTTP/2 415",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "stock-id",
+        "description": "The number is an inventory item ID on an accepted request",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "POST /stock item=415 status=202",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "reason-phrase",
+        "description": "The endpoint names the unsupported request format",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Stock intake rejected batch 41 with 415 Unsupported Media Type",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "structured-status",
+        "description": "The intake log stores the response in a status field",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "request=batch-18 status_code=415",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "schema-rejection",
+        "description": "The server parsed the body and rejected its quantity value",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "HTTP 422 quantity must be positive",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "contract-bundle": {
+    "distinction": "A broken signature can also keep a bundle out of the archive. Match the gateway status to the request ID in the archive logs. A 413 with no upstream selected puts the rejection before signature validation.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "upload-cap",
+        "description": "Gateway rejects the multipart payload at its size limit",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "POST /imports 413 Payload Too Large request_bytes=4194412 limit_bytes=4194304",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "header-limit",
+        "description": "The server rejects the headers before examining the body",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "POST /imports 431 Request Header Fields Too Large",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "legacy-proxy",
+        "description": "An older proxy reports the same size rejection",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "PUT /documents/part-4 HTTP/1.1 413 Request Entity Too Large",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "invalid-signature",
+        "description": "The archive receives the full upload and rejects its signature",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Archive intake received 4194412 bytes",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Signature verification failed page=7 status=422",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "pickup-window": {
+    "distinction": "A stale slot can produce the same rejection screen as an incompatible payload. Inspect the response code and validator output for one request. A field error before the availability lookup points to the request schema.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "schema-property",
+        "description": "A schema validator names the absent booking property",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Reservation must have required property 'windowId'",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "expired-hold",
+        "description": "Validation succeeded and the inventory hold expired",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Reservation schema v3 accepted",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Booking rejected hold_expired status=409",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "query-parameter",
+        "description": "The endpoint requires a query parameter omitted by a client",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "GET /windows failed with missing required parameter region",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "endless-export": {
+    "distinction": "Repeated order IDs can come from overlapping pages even when the cursor advances. Pair the incoming cursor and continuation on a single response. Check distinct IDs separately to quantify lost progress.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "opaque-token",
+        "description": "A cursor with padding repeats on a successful page",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "GET /inventory cursor=Qf-7_x== next_cursor=Qf-7_x== status=200 rows=25",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "successive-pages",
+        "description": "The client consumes the last continuation and receives a new one",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "cursor=b17 next_cursor=b18 rows=25",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "cursor=b18 next_cursor=b19 rows=25",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "reordered-fields",
+        "description": "The response echoes the input token with fields in reverse order",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "page=13,next_cursor=pg42,cursor=pg42,rows=0",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "case-sensitive",
+        "description": "Two opaque cursors differ only in letter case",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "cursor=XB7 next_cursor=xb7 rows=25",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "terminal-null",
+        "description": "Null values mark the boundaries of an empty feed",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "cursor=null next_cursor=null rows=0",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "unset-token",
+        "description": "The logger renders both absent tokens as dashes",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "cursor=- next_cursor=- rows=0",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "split-context",
+        "description": "Input and continuation are logged on separate responses",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "response=14 cursor=st77",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "response=15 next_cursor=st77",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "blank-balance": {
+    "distinction": "A customer with no ledger history may legitimately have a null balance. Inspect the GraphQL errors array for the same operation and field path. Confirm the returned value against a known account before attributing the blank field to a resolver failure.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "multiple-resolvers",
+        "description": "A successful transport carries errors from two resolvers",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "GraphQL status=200 errors=2 paths=cart.tax,cart.total",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "nullable-field",
+        "description": "The nullable result carries no GraphQL errors",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "GraphQL response http=200 errors=0 data.balance=null",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "http-version",
+        "description": "The gateway records a field error alongside an HTTP version",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "graphql HTTP/1.1 200 error=1 path=viewer.points",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "upstream-failure",
+        "description": "The request failed at the transport layer",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "GraphQL response http=502 errors=1",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "rest-summary",
+        "description": "A REST batch response reports a per-item failure",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "REST import http=200 errors=1 processed=52",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "mixed-operations",
+        "description": "The success and error count belong to different requests",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "GraphQL op=Profile http=200",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "GraphQL op=Inventory errors=1",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "odd-penny": {
+    "distinction": "A missing line item can also change the tax total. Compare the line IDs, applied rates and discounts on both sides first. Then recompute using the two rounding stages on that identical set of lines.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "subtotal-higher",
+        "description": "The subtotal calculation rounds one cent above the summed lines",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "invoice=B7 line_tax_cents=99 invoice_tax_cents=100",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "equal-adjustment",
+        "description": "The line and invoice totals agree after a refund",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "adjustment=D1 line_tax_cents=-30 invoice_tax_cents=-30",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "credit-note",
+        "description": "Both amounts are credits with different magnitudes",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "credit=C3 invoice_tax_cents=-212,line_tax_cents=-211",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "partial-records",
+        "description": "The two values come from different invoices",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "invoice=E1 line_tax_cents=500",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "invoice=E2 invoice_tax_cents=320",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "fractional-cents",
+        "description": "A fractional amount falls outside the integer-cent contract",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "invoice=F2 line_tax_cents=42.5 invoice_tax_cents=43",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "morning-ledger": {
+    "distinction": "Delayed ingestion can leave the current report short even if the date calculation is correct. Find the sale by receipt ID in both adjacent reports and compare the capture instant with the reporting cutoff. A posted sale in the wrong bucket calls for checking the grouping rule.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "year-boundary",
+        "description": "A sale falls in the next calendar year in the report",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "receipt=Q6 business_date=2026-12-31 bucket_date=2027-01-01",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "matching-store-day",
+        "description": "A late posting retains its original business date",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "posted=2026-10-01 business_date=2026-09-30 bucket_date=2026-09-30",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "missing-bucket",
+        "description": "The report carries no bucket date to compare",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "receipt=Q7 business_date=2026-07-31 status=queued",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "parcel-detour": {
+    "distinction": "An old scan can appear in the worker log even when a revision guard correctly skips it. Look for the write outcome and the stored revision of that parcel after the transaction. A stale screen with a current stored revision warrants a separate cache check.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "digit-boundary",
+        "description": "A committed update rolls revision ten back to nine",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Applied update parcel=G8 previous_revision=10 incoming_revision=9",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "guard-held",
+        "description": "The consumer rejected the stale update",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Skipped update parcel=H1 previous_revision=48 incoming_revision=46",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "initial-revision",
+        "description": "A delayed initialization resets an existing projection to zero",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Applied update incoming_revision=0 previous_revision=2 parcel=G9",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "equal-revision",
+        "description": "A repeated revision leaves the sequence unchanged",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Applied update parcel=H2 previous_revision=31 incoming_revision=31",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "forward-jump",
+        "description": "Missing intermediate scans still leave a newer revision",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Applied update parcel=H3 previous_revision=8 incoming_revision=12",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "broken-directory": {
+    "distinction": "A changed header can make every record fail the same width check. Compare a passing record and the first failure against the declared schema. Inspect quoting and delimiter handling if only records containing punctuation fail.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "short-record",
+        "description": "A truncated row has fewer fields than the declared width",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "CSV line 73 expected 8 fields, found 6",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "valid-width",
+        "description": "The parsed field count matches the header",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "CSV record 81 expected 5 fields, saw 5",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "single-column",
+        "description": "An unquoted delimiter splits a single-column record",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Parser expected 1 field got 2 at line 9",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "unrelated-count",
+        "description": "An object schema comparison lacks CSV parsing context",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Profile object expected 7 fields, got 9",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "empty-neighbors": {
+    "distinction": "A stale index alias or a restrictive category filter can return no neighbors even when vectors are compatible. Inspect the query error and compare the active index dimensions with the produced vector. If the query succeeds, check candidate counts before and after filtering.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "distance-operator",
+        "description": "The distance operator receives two vector lengths",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Similarity query failed with different vector dimensions 384 and 1024",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "empty-filter",
+        "description": "Compatible vectors yield no results after category filtering",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "query_dimension=384 index_dimension=384 candidates=19",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "category=books filtered_neighbors=0",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "long-brief": {
+    "distinction": "An output cap can also leave a long report incomplete. Check whether the model accepted the request and emitted any completion tokens. A rejection at intake calls for counting the assembled prompt and reserved output together.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "prompt-limit",
+        "description": "The gateway rejects the assembled prompt before generation",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Request rejected because prompt is too long input_tokens=16890",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "budget-warning",
+        "description": "The utilization warning reports remaining capacity",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Context window utilization 94 percent input_tokens=3600 reserved_output=250 limit=4096",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "reserved-output",
+        "description": "The requested completion allowance pushes the call over budget",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Input plus output exceeds the maximum context length requested=4352 limit=4096",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "last-bracket": {
+    "distinction": "A network interruption can cut a valid response mid-array. Compare the provider termination event with the bytes delivered to the parser. A recorded token stop points to an output budget issue even if transport completed cleanly.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "quoted-stop",
+        "description": "The JSON response identifies an output token stop",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "{\"stop_reason\":\"max_tokens\",\"output_tokens\":256}",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "configured-cap",
+        "description": "A configured limit alone says nothing about how generation ended",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "max_tokens=600 finish_reason=stop output_tokens=491",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "output-ceiling",
+        "description": "A gateway reports the generation ceiling in its finish field",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Completion finish_reason = max_output_tokens tokens=4096",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "stream-disconnect",
+        "description": "The parser sees incomplete data with no terminal token event",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Stream closed by peer after 39 chunks",
+            "level": "warn"
+          },
+          {
+            "service": "sample",
+            "message": "Unexpected end of JSON input",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "portrait-reel": {
+    "distinction": "An input decoding failure can also leave a video with zero output frames. Check whether the decoder produced a frame and inspect its dimensions after scaling. A dimension rejection at encoder startup isolates the output geometry.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "odd-height",
+        "description": "The scaled output has an odd height",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "height is not divisible by 2 (1280x721)",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "layout-grid",
+        "description": "A layout warning lacks video or frame context",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Grid cell width not divisible by 2",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "codec-context",
+        "description": "The codec names the unsupported width without printing a frame size",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "libx265 width not divisible by 2",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "raw-crop",
+        "description": "An odd preview size alone does not establish encoder rejection",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Crop preview rendered at 641x480",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "different-alignment",
+        "description": "A different output alignment rule is enforced",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Encoder width not divisible by 16 (1272x720)",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "racing-narrator": {
+    "distinction": "A delayed caption track shifts every cue by the same interval. A playback rate error accumulates drift as the clip plays. Compare early and late cues, then divide the unchanged sample count by the declared rate.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "slower-header",
+        "description": "The header lowers the playback rate without converting samples",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "PCM source_rate_hz=48000 declared_rate_hz=32000 resampled=false",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "converted-samples",
+        "description": "The exporter explicitly converted samples to the new rate",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "PCM source_rate_hz=48000 declared_rate_hz=44100 resampled=true",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "double-speed",
+        "description": "A passthrough stream is labeled at twice the capture rate",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "PCM resampled=false declared_rate_hz=48000 source_rate_hz=24000",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "matched-passthrough",
+        "description": "The header keeps the capture rate on passthrough",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "PCM source_rate_hz=32000 declared_rate_hz=32000 resampled=false",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "unknown-source",
+        "description": "A zero source rate gives no valid comparison",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "PCM source_rate_hz=0 declared_rate_hz=48000 resampled=false",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "missing-conversion-state",
+        "description": "The log leaves the conversion step unspecified",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "PCM source_rate_hz=48000 declared_rate_hz=44100",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "different-format",
+        "description": "The trace describes a compressed stream outside this PCM check",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "AAC source_rate_hz=24000 declared_rate_hz=48000 resampled=false",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  },
+  "halftime-cut": {
+    "distinction": "A gap at a splice can cause a freeze even when decode timestamps increase correctly. Compare adjacent packet times and durations within one stream. A backwards step and an unusually large forward jump require different timeline checks.",
+    "cases": [
+      {
+        "type": "match",
+        "name": "decode-order",
+        "description": "A remuxed stream reports a backwards decode timestamp",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Non-monotonic decode timestamps stream=1 previous=76800 current=73728",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "quiet",
+        "name": "presentation-order",
+        "description": "The warning concerns presentation order alone",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Non-monotonic PTS observed in preview stream=0",
+            "level": "warn"
+          }
+        ]
+      },
+      {
+        "type": "match",
+        "name": "muxer-rejection",
+        "description": "The muxer rejects an equal decode timestamp",
+        "rows": [
+          {
+            "service": "sample",
+            "message": "Application provided invalid non monotonically increasing DTS to muxer stream=0",
+            "level": "warn"
+          }
+        ]
+      }
+    ]
+  }
+}
