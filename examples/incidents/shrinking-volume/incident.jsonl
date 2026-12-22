@@ -1,0 +1,6 @@
+{"time":1767277920000,"service":"storage","level":"info","message":"Table size stable at 340 GiB, disk free 32 GiB","trace":"disk-1"}
+{"time":1767277924000,"service":"changefeed","level":"error","message":"Export reader stopped after an invalid configuration","trace":"feed-4"}
+{"time":1767277938000,"service":"postgres","level":"info","message":"WAL generation 42 MiB per second, archive current","trace":"wal-8"}
+{"time":1767277987000,"service":"postgres","level":"warn","message":"Replication slot export inactive, retained WAL 2600 MiB","trace":"feed-4"}
+{"time":1767278018000,"service":"postgres","level":"warn","message":"Replication slot export inactive, retained WAL 3900 MiB","trace":"feed-4"}
+{"time":1767278020000,"service":"storage","level":"warn","message":"Remaining space 28 GiB, growth concentrated in pg_wal","trace":"disk-2"}
