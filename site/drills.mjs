@@ -4,4 +4,5 @@ import d2 from './drills/00-slow-read.mjs'
 import d3 from './drills/01-swapped-seats.mjs'
 import d4 from './drills/02-last-workers.mjs'
 import d5 from './drills/03-last-ticket.mjs'
-export default [d0, d1, d2, d3, d4, d5]
+import d6 from './drills/04-shrinking-volume.mjs'
+export default [d0, d1, d2, d3, d4, d5, d6]
