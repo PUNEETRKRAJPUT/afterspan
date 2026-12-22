@@ -1,0 +1,2 @@
+{"time":1700000000000,"service":"sample","level":"warn","trace":"demo","message":"Replication slot search inactive retained WAL 35 MiB"}
+{"time":1700000001000,"service":"sample","level":"warn","trace":"demo","message":"Replication slot export active=true retained WAL 8 GiB"}
