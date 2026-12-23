@@ -1,0 +1,6 @@
+{"time":1767277920000,"service":"reporter","level":"info","message":"Started a long read on products in session 26","trace":"report-7"}
+{"time":1767277922000,"service":"catalog","level":"info","message":"Menu lookup completed in 8 ms","trace":"menu-1"}
+{"time":1767277924000,"service":"migration","level":"deploy","message":"Session 53 submitted ALTER TABLE products ADD COLUMN label text","trace":"ddl-53"}
+{"time":1767277925000,"service":"postgres","level":"warn","message":"Process 53 still waiting for AccessExclusiveLock on relation products after 1000 ms","trace":"ddl-53"}
+{"time":1767277926000,"service":"postgres","level":"warn","message":"Session 53 blocked by 26, menu session 88 blocked by 53","trace":"menu-2"}
+{"time":1767277928000,"service":"catalog","level":"error","message":"Menu request exceeded its deadline","trace":"menu-2"}
