@@ -5,4 +5,5 @@ import d3 from './drills/01-swapped-seats.mjs'
 import d4 from './drills/02-last-workers.mjs'
 import d5 from './drills/03-last-ticket.mjs'
 import d6 from './drills/04-shrinking-volume.mjs'
-export default [d0, d1, d2, d3, d4, d5, d6]
+import d7 from './drills/05-frozen-menu.mjs'
+export default [d0, d1, d2, d3, d4, d5, d6, d7]
