@@ -1,0 +1,1 @@
+{"time":1700000000000,"service":"sample","level":"warn","trace":"demo","message":"Migration 97 waiting to acquire ACCESS EXCLUSIVE LOCK on inventory"}
