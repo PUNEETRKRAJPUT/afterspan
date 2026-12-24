@@ -1,0 +1,7 @@
+{"time":1767277920000,"service":"checkout","level":"deploy","message":"Enable the clustered discount store for new baskets","trace":"roll-8"}
+{"time":1767277921000,"service":"redis","level":"info","message":"GET basket-77 succeeded","trace":"promo-6"}
+{"time":1767277921100,"service":"redis","level":"info","message":"GET coupon-77 succeeded","trace":"promo-6"}
+{"time":1767277922000,"service":"checkout","level":"info","message":"Run atomic script over basket-77 and coupon-77","trace":"promo-6"}
+{"time":1767277922100,"service":"redis","level":"error","message":"CROSSSLOT Keys in request do not hash to the same slot","trace":"promo-6"}
+{"time":1767277922200,"service":"checkout","level":"error","message":"Discount rejected before script execution","trace":"promo-6"}
+{"time":1767277927000,"service":"checkout","level":"info","message":"Single key probe succeeds on both shards","trace":"probe-3"}
