@@ -6,4 +6,5 @@ import d4 from './drills/02-last-workers.mjs'
 import d5 from './drills/03-last-ticket.mjs'
 import d6 from './drills/04-shrinking-volume.mjs'
 import d7 from './drills/05-frozen-menu.mjs'
-export default [d0, d1, d2, d3, d4, d5, d6, d7]
+import d8 from './drills/06-paired-coupons.mjs'
+export default [d0, d1, d2, d3, d4, d5, d6, d7, d8]
