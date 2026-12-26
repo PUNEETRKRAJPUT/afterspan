@@ -1,0 +1,6 @@
+{"time":1767277920000,"service":"scoreboard","level":"info","message":"Goal 21 recorded through node A","trace":"goal-21"}
+{"time":1767277924000,"service":"sentinel","level":"info","message":"Promoted node B, node A now follows B","trace":"switch-3"}
+{"time":1767277930000,"service":"scoreboard","level":"info","message":"Pooled writer connected to node A","trace":"goal-22"}
+{"time":1767277930100,"service":"redis","level":"error","message":"READONLY You can't write against a read only replica.","trace":"goal-22"}
+{"time":1767277930200,"service":"scoreboard","level":"warn","message":"Goal 22 pending in the event log","trace":"goal-22"}
+{"time":1767277931000,"service":"redis","level":"info","message":"ZRANGE on node A returned the previous standings","trace":"view-9"}
