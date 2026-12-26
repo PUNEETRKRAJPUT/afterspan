@@ -1,0 +1,1 @@
+{"time":1700000000000,"service":"sample","level":"warn","trace":"demo","message":"NOPERM user cannot run INCR on the scoreboard"}
