@@ -8,4 +8,5 @@ import d6 from './drills/04-shrinking-volume.mjs'
 import d7 from './drills/05-frozen-menu.mjs'
 import d8 from './drills/06-paired-coupons.mjs'
 import d9 from './drills/07-missing-drafts.mjs'
-export default [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9]
+import d10 from './drills/08-stuck-score.mjs'
+export default [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10]
