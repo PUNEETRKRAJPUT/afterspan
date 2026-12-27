@@ -1,0 +1,6 @@
+{"time":1767277920000,"service":"catalog","level":"info","message":"HGET sizes-52 returned 6 available pairs","trace":"view-52"}
+{"time":1767277921000,"service":"importer","level":"deploy","message":"Enable compact JSON output for new inventory snapshots","trace":"batch-2"}
+{"time":1767277924000,"service":"importer","level":"info","message":"SET sizes-52 with a serialized JSON string","trace":"batch-2"}
+{"time":1767277925000,"service":"catalog","level":"info","message":"HGET sizes-52 requested by product page","trace":"view-53"}
+{"time":1767277925100,"service":"redis","level":"error","message":"WRONGTYPE Operation against a key holding the wrong kind of value","trace":"view-53"}
+{"time":1767277925200,"service":"catalog","level":"warn","message":"Falling back to a product page without sizes","trace":"view-53"}
