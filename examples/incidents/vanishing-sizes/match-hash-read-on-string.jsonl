@@ -1,0 +1,1 @@
+{"time":1700000000000,"service":"sample","level":"warn","trace":"demo","message":"HGET product-27 sizes failed WRONGTYPE Operation against a key holding the wrong kind of value"}
