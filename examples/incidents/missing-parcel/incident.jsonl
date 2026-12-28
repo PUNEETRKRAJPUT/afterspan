@@ -1,0 +1,6 @@
+{"time":1767277920000,"service":"tracking","level":"info","message":"Parcel 47 event published, payload 840 bytes","trace":"parcel-47"}
+{"time":1767277923000,"service":"scanner","level":"deploy","message":"Attach inline delivery photos to tracking events","trace":"scan-3"}
+{"time":1767277926000,"service":"tracking","level":"info","message":"Serialized parcel 48 event, payload 1843021 bytes","trace":"parcel-48"}
+{"time":1767277926100,"service":"producer","level":"error","message":"RecordTooLargeException serialized size exceeds max.request.size of 1048576 bytes","trace":"parcel-48"}
+{"time":1767277926200,"service":"tracking","level":"warn","message":"Parcel 48 remains in the local publish queue","trace":"parcel-48"}
+{"time":1767277928000,"service":"producer","level":"info","message":"Parcel 49 acknowledged by partition 2, payload 822 bytes","trace":"parcel-49"}
