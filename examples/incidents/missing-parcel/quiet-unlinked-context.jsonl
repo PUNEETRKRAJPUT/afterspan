@@ -1,0 +1,2 @@
+{"time":1700000000000,"service":"sample","level":"warn","trace":"demo","message":"Producer startup max.request.size=2097152"}
+{"time":1700000001000,"service":"sample","level":"warn","trace":"demo","message":"RecordTooLargeException sending batch to broker"}
