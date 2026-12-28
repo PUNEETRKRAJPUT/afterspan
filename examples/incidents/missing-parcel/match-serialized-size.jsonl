@@ -1,0 +1,1 @@
+{"time":1700000000000,"service":"sample","level":"warn","trace":"demo","message":"RecordTooLargeException record bytes 2250000 exceed max.request.size 2097152"}
