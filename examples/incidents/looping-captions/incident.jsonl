@@ -1,0 +1,6 @@
+{"time":1767277920000,"service":"captions","level":"info","message":"Polled 20 clips, partition 3, first offset 710","trace":"batch-710"}
+{"time":1767277920100,"service":"captions","level":"info","message":"Processing sequentially, estimated 2 seconds per clip","trace":"batch-710"}
+{"time":1767277940000,"service":"kafka","level":"info","message":"Consumer heartbeat acknowledged","trace":"group-8"}
+{"time":1767277950200,"service":"captions","level":"warn","message":"Consumer poll timeout has expired, max.poll.interval.ms=30000","trace":"batch-710"}
+{"time":1767277951000,"service":"kafka","level":"warn","message":"Partition 3 reassigned to worker 2 at offset 710","trace":"group-9"}
+{"time":1767277960000,"service":"captions","level":"error","message":"CommitFailedException after processing all 20 clips","trace":"batch-710"}
