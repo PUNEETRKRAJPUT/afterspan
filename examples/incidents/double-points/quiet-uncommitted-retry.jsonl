@@ -1,0 +1,2 @@
+{"time":1700000000000,"service":"sample","level":"warn","trace":"demo","message":"Points credited event_id=reward-58 entry_id=a8"}
+{"time":1700000001000,"service":"sample","level":"warn","trace":"demo","message":"Points requested event_id=reward-58 attempt=2"}
