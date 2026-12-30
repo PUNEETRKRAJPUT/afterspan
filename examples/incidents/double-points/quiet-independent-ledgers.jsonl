@@ -1,0 +1,2 @@
+{"time":1700000000000,"service":"badges","level":"warn","trace":"demo","message":"Points credited event_id=e721 entry_id=b10"}
+{"time":1700000001000,"service":"loyalty","level":"warn","trace":"demo","message":"Points credited event_id=e721 entry_id=r08"}
