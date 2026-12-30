@@ -12,4 +12,5 @@ import d10 from './drills/08-stuck-score.mjs'
 import d11 from './drills/09-vanishing-sizes.mjs'
 import d12 from './drills/10-missing-parcel.mjs'
 import d13 from './drills/11-looping-captions.mjs'
-export default [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13]
+import d14 from './drills/12-double-points.mjs'
+export default [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13, d14]
