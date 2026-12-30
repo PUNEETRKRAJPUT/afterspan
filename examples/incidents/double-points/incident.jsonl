@@ -1,0 +1,7 @@
+{"time":1767277920000,"service":"lessons","level":"info","message":"Lesson 17 completed, emitted event E316","trace":"lesson-17"}
+{"time":1767277920100,"service":"queue","level":"info","message":"Worker A received event E316","trace":"award-41"}
+{"time":1767277920300,"service":"rewards","level":"info","message":"Points credited event_id=E316 entry_id=R71","trace":"award-41"}
+{"time":1767277920400,"service":"queue","level":"warn","message":"Worker A disconnected before acknowledgement","trace":"award-41"}
+{"time":1767277925000,"service":"queue","level":"info","message":"Worker B received event E316 again","trace":"award-42"}
+{"time":1767277925200,"service":"rewards","level":"info","message":"Points credited event_id=E316 entry_id=R72","trace":"award-42"}
+{"time":1767277927000,"service":"lessons","level":"warn","message":"Lesson 17 shows 20 points instead of 10","trace":"lesson-17"}
