@@ -1,0 +1,7 @@
+{"time":1767277920000,"service":"signups","level":"deploy","message":"Start sending version 3 welcome messages","trace":"push-3"}
+{"time":1767277920500,"service":"queue","level":"info","message":"School 62 group received message W18 ahead of W19","trace":"msg-18"}
+{"time":1767277921000,"service":"mailer","level":"error","message":"Schema validation failed message_id=W18 missing locale","trace":"msg-18"}
+{"time":1767277926000,"service":"mailer","level":"error","message":"Schema validation failed message_id=W18 missing locale","trace":"attempt-2"}
+{"time":1767277929000,"service":"mailer","level":"info","message":"School 14 group delivered welcome message W77","trace":"msg-77"}
+{"time":1767277931000,"service":"mailer","level":"error","message":"Schema validation failed message_id=W18 missing locale","trace":"attempt-3"}
+{"time":1767277932000,"service":"queue","level":"warn","message":"School 62 group still waiting on W18","trace":"msg-19"}
