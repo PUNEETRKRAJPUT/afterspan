@@ -1,0 +1,3 @@
+{"time":1700000000000,"service":"sample","level":"error","trace":"demo","message":"Schema validation failed message_id=event-76"}
+{"time":1700000001000,"service":"sample","level":"error","trace":"demo","message":"Schema validation failed message_id=event-77"}
+{"time":1700000002000,"service":"sample","level":"error","trace":"demo","message":"Schema validation failed message_id=event-78"}
