@@ -1,0 +1,4 @@
+{"time":1700000000000,"service":"sample","level":"error","trace":"demo","message":"Schema validation failed field=locale message_id=welcome.4"}
+{"time":1700000001000,"service":"sample","level":"error","trace":"demo","message":"Schema validation failed field=locale message_id=welcome.5"}
+{"time":1700000002000,"service":"sample","level":"error","trace":"demo","message":"Schema validation failed field=locale message_id=welcome.4"}
+{"time":1700000003000,"service":"sample","level":"error","trace":"demo","message":"Schema validation failed field=locale message_id=welcome.4"}
