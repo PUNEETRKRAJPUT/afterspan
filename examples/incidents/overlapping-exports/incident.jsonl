@@ -1,0 +1,6 @@
+{"time":1767277920000,"service":"queue","level":"info","message":"Worker A received job J18 with 30 seconds of visibility","trace":"export-18"}
+{"time":1767277921000,"service":"renderer","level":"info","message":"Worker A started a 70-second render","trace":"export-18"}
+{"time":1767277941000,"service":"renderer","level":"info","message":"Worker A completed page 20 of 70","trace":"export-18"}
+{"time":1767277950000,"service":"queue","level":"warn","message":"Visibility timeout expired for message J18","trace":"export-18"}
+{"time":1767277951000,"service":"queue","level":"info","message":"Worker B received job J18, delivery number 2","trace":"retry-18"}
+{"time":1767277952000,"service":"renderer","level":"warn","message":"Worker A and worker B both rendering job J18","trace":"retry-18"}
