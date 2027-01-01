@@ -14,4 +14,5 @@ import d12 from './drills/10-missing-parcel.mjs'
 import d13 from './drills/11-looping-captions.mjs'
 import d14 from './drills/12-double-points.mjs'
 import d15 from './drills/13-locked-inbox.mjs'
-export default [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13, d14, d15]
+import d16 from './drills/14-overlapping-exports.mjs'
+export default [d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13, d14, d15, d16]
