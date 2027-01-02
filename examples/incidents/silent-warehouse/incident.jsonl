@@ -1,0 +1,7 @@
+{"time":1767277920000,"service":"orders","level":"info","message":"Order 839 and outbox event P15 committed in one transaction","trace":"order-839"}
+{"time":1767277922000,"service":"relay","level":"warn","message":"Publisher paused for a configuration reload","trace":"reload-8"}
+{"time":1767277929000,"service":"broker","level":"info","message":"Warehouse topic accepted a test event","trace":"probe-1"}
+{"time":1767277930000,"service":"warehouse","level":"info","message":"Test event consumed, consumer lag 0","trace":"probe-1"}
+{"time":1767277963000,"service":"relay","level":"warn","message":"Outbox pending=27 oldest_age_s=43","trace":"backlog-1"}
+{"time":1767278004000,"service":"relay","level":"error","message":"Outbox pending=61 oldest_age_s=84","trace":"backlog-2"}
+{"time":1767278006000,"service":"warehouse","level":"warn","message":"Missing task for paid order 839","trace":"order-839"}
