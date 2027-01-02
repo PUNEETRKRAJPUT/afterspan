@@ -1,0 +1,2 @@
+{"time":1700000000000,"service":"sample","level":"warn","trace":"demo","message":"Outbox pending=21 oldest_age_s=5"}
+{"time":1700000001000,"service":"sample","level":"warn","trace":"demo","message":"Outbox pending=0 oldest_age_s=91"}
